@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="6D Gym App" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>6-Day Gym Workout Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and mobile native feel */
+    html {
+      scroll-behavior: smooth;
+      overscroll-behavior-y: contain;
+    }
+    /* Hide scrollbar for clean horizontal day tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth tap highlight removal on mobile */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Hide default number input spinners for cleaner mobile UI */
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-modal {
+      animation: modalSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 pb-28 select-none">
+
+  <!-- Sticky Top App Header & Mode Navigation -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-2xl mx-auto px-4 pt-3 pb-2.5">
+      <!-- Top Row: Title + Install Guide + Theme Toggle -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-sm flex-shrink-0">
+              6D
+            </span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Gym Coach</h1>
+          </div>
+          <p id="todayIndicator" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium truncate">
+            Loading today's schedule...
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <!-- Install as Phone App Button -->
+          <button
+            id="installAppBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-sm transition"
+            title="How to add this app to your phone home screen"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <span class="hidden sm:inline">Phone App</span>
+            <span class="sm:hidden">App</span>
+          </button>
+
+          <!-- Export / Copy for WhatsApp Button -->
+          <button
+            id="copyWhatsappBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-sm transition"
+            title="Copy today's workout log for WhatsApp"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <span>WhatsApp</span>
+          </button>
+
+          <!-- Light / Dark Theme Toggle -->
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle Light or Dark Theme"
+            class="p-2 rounded-xl bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-amber-300 hover:bg-slate-300 dark:hover:bg-slate-700 active:scale-95 transition"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Day Selector Tabs (Hidden in Analytics view) -->
+      <nav id="dayTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Workout Days">
+        <!-- Populated dynamically by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div
+    id="toastBanner"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2 w-max max-w-[92vw]"
+  >
+    <div id="toastContent" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 text-xs sm:text-sm font-bold shadow-xl border border-slate-700 dark:border-slate-200 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0"></span>
+      <span id="toastMessage">Saved!</span>
+    </div>
+  </div>
+
+  <!-- VIEW 1: WORKOUT TRACKER -->
+  <main id="workoutView" class="max-w-2xl mx-auto px-4 pt-4">
+    <!-- Day Summary Banner + Progress Bar + Reset Button -->
+    <section id="dayHeaderCard" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 mb-4 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="dayBadge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-800">
+              SUNDAY
+            </span>
+            <span id="todayPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              TODAY
+            </span>
+          </div>
+          <h2 id="dayTitle" class="text-xl font-extrabold mt-1.5">Push A — Chest Focus</h2>
+          <p id="daySubtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+            Heavy Chest + Side Delts + Triceps
+          </p>
+        </div>
+
+        <!-- Reset Today's Checkboxes Button (Two-step confirm without confirm()) -->
+        <button
+          id="resetChecksBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/70 dark:text-slate-300 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition active:scale-95"
+        >
+          Reset Checkboxes
+        </button>
+      </div>
+
+      <!-- Set Volume Tip Banner -->
+      <div id="volumeTipBanner" class="mt-3 p-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 text-xs text-sky-950 dark:text-sky-200 flex items-start gap-2">
+        <span class="font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex-shrink-0">Smart Cascade:</span>
+        <span>Editing weight or reps on <strong>any set</strong> automatically fills all sets below it (and new sets added with <strong>+ Add Set</strong>) while keeping earlier sets untouched!</span>
+      </div>
+
+      <!-- Completion Progress Bar -->
+      <div id="progressWrapper" class="mt-3.5">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-600 dark:text-slate-400">Session Progress</span>
+          <span id="progressText" class="text-emerald-600 dark:text-emerald-400">0 / 0 Sets Done (0%)</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exercises List Container -->
+    <section id="exerciseList" class="space-y-4">
+      <!-- Exercise cards rendered here dynamically -->
+    </section>
+
+    <!-- Save & Record Session to History / Sheets Card -->
+    <section id="saveSessionCard" class="mt-6 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+            Progress Recorder & Cloud Sync
+          </span>
+          <h3 class="text-lg font-extrabold">Done with today's gym session?</h3>
+          <p class="text-xs text-emerald-50 mt-0.5 leading-relaxed">
+            Saves your weights & sets to History, checks if you unlocked a <strong>+2.5kg Level-Up</strong> for next week, and syncs to your Google Sheet.
+          </p>
+        </div>
+        <button
+          id="saveSessionBtn"
+          type="button"
+          class="flex-shrink-0 px-5 py-3.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold text-sm shadow-md active:scale-95 transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Finish & Save Workout</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: ANALYTICS & GOOGLE SHEETS EXPORT -->
+  <main id="analyticsView" class="hidden max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Top Summary Stats -->
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-3">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Workouts</span>
+        <div id="statTotalWorkouts" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Sessions saved</span>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Sets</span>
+        <div id="statTotalSets" class="text-2xl font-extrabold text-sky-600 dark:text-sky-400 mt-1">0</div>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Logged sets</span>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Volume</span>
+        <div id="statTotalVolume" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0 kg</div>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">Weight × Reps</span>
+      </div>
+    </section>
+
+    <!-- Google Sheets / Excel Export Card -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider">
+            Google Sheets Live Auto-Sync & CSV
+          </span>
+          <h2 class="text-lg font-extrabold mt-1">Cloud Sync & Spreadsheet Export</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+            Connect a Google Sheet once below so every <strong>"Finish & Save Workout"</strong> tap automatically adds rows to your cloud sheet—or use manual CSV export anytime.
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Google Sheets Webhook Auto-Sync Box -->
+      <div class="mt-3.5 p-3.5 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/35 border border-indigo-200 dark:border-indigo-900/70 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
+            <span>☁️ Live Google Sheets Auto-Sync</span>
+            <span id="syncStatusPill" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              Not Connected
+            </span>
+          </span>
+          <button
+            id="openSheetsSetupBtn"
+            type="button"
+            class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300 underline hover:opacity-80"
+          >
+            How to connect (1-min setup)
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="sheetsWebhookInput"
+            type="url"
+            placeholder="Paste your Google Apps Script Web App URL here..."
+            class="flex-1 px-3 py-2.5 rounded-xl text-xs font-medium bg-white dark:bg-slate-950 border border-indigo-200 dark:border-indigo-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 select-text"
+          />
+          <div class="flex gap-1.5">
+            <button
+              id="saveWebhookBtn"
+              type="button"
+              class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition"
+            >
+              Save URL
+            </button>
+            <button
+              id="syncNowBtn"
+              type="button"
+              class="flex-1 sm:flex-none px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition"
+            >
+              Sync All Now
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3.5">
+        <button
+          id="downloadCsvBtn"
+          type="button"
+          class="px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-800 hover:bg-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 text-white shadow-sm active:scale-95 transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download CSV Backup</span>
+        </button>
+
+        <button
+          id="copySheetsRowsBtn"
+          type="button"
+          class="px-4 py-3 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 active:scale-95 transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Copy Rows to Paste</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Personal Records (PRs) & Strength Progression -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold">Strength Progress & Best Weights (PRs)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tracks your heaviest weight & best set across sessions</p>
+        </div>
+      </div>
+      <div id="prListContainer" class="space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Saved Workout History Log -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold">Saved Workout History</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap any past workout to see exact sets & weights</p>
+        </div>
+      </div>
+      <div id="historyListContainer" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (App Feel) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 grid grid-cols-2 gap-2.5">
+      <button
+        id="navWorkoutBtn"
+        type="button"
+        class="py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm transition active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Today's Workout</span>
+      </button>
+
+      <button
+        id="navAnalyticsBtn"
+        type="button"
+        class="py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>History & Sheets</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- "See Machine" Visual Guide Modal -->
+  <div
+    id="machineModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalMachineTitle"
+  >
+    <div class="animate-modal w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Machine & Setup Guide
+          </span>
+          <h3 id="modalMachineTitle" class="text-lg font-extrabold text-slate-900 dark:text-white leading-tight">
+            Exercise Name
+          </h3>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close Machine Guide"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- SVG Schematic Container -->
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 flex flex-col items-center justify-center">
+          <div id="modalSvgContainer" class="w-full max-w-[300px] h-[170px] flex items-center justify-center">
+            <!-- Custom SVG injected here -->
+          </div>
+          <span id="modalDiagramCaption" class="text-[11px] font-bold text-slate-400 mt-2 text-center">
+            Machine schematic
+          </span>
+        </div>
+
+        <!-- How to Spot It in the Gym -->
+        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900/70">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400 mb-1">
+            👀 How to Spot It in Your Gym
+          </div>
+          <p id="modalSpotText" class="text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
+            Machine spotting instructions...
+          </p>
+        </div>
+
+        <!-- Form Cue & Safety Reminder -->
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/70">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">
+            ✅ Quick Form & Safety Cue
+          </div>
+          <p id="modalCueText" class="text-sm font-medium text-amber-950 dark:text-amber-200 leading-relaxed">
+            Form cue...
+          </p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button
+          id="modalGotItBtn"
+          type="button"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition"
+        >
+          Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App & Google Sheets Guide Modal -->
+  <div
+    id="installModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="animate-modal w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Mobile App Setup
+          </span>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+            How to Save This as an App on Your Phone
+          </h3>
+        </div>
+        <button
+          id="closeInstallModalBtn"
+          type="button"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto text-sm">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-emerald-600 dark:text-emerald-400 mb-1">1. On iPhone (Safari)</div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Open this page in <strong>Safari</strong>, tap the <strong>Share button</strong> (square with upward arrow at the bottom), scroll down, and tap <strong>"Add to Home Screen"</strong>. It will create a full-screen app icon on your phone!
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div class="font-extrabold text-sky-600 dark:text-sky-400 mb-1">2. On Android (Chrome)</div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            Open this page in <strong>Chrome</strong>, tap the <strong>3 dots (⋮)</strong> in the top-right corner, and tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/70">
+          <div class="font-extrabold text-amber-800 dark:text-amber-300 mb-1">3. Automatic Level-Up & Google Sheets</div>
+          <p class="text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+            At the end of every session, tap <strong>"Finish & Save Workout"</strong>. When you hit your top rep target across all sets, the app automatically highlights a <strong>+2.5kg Level-Up</strong> button next week and syncs your rows to Google Sheets!
+          </p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button
+          id="installGotItBtn"
+          type="button"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white active:scale-95 transition"
+        >
+          Awesome, Got It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheets Apps Script Setup Modal -->
+  <div
+    id="sheetsSetupModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="animate-modal w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            1-Minute Cloud Setup
+          </span>
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">
+            Auto-Sync Workouts to Google Sheets
+          </h3>
+        </div>
+        <button
+          id="closeSheetsSetupBtn"
+          type="button"
+          class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3 max-h-[78vh] overflow-y-auto text-xs sm:text-sm">
+        <ol class="list-decimal list-inside space-y-2 text-slate-700 dark:text-slate-300 leading-relaxed">
+          <li>Open <strong>sheets.google.com</strong> on your phone or laptop and create a new blank spreadsheet.</li>
+          <li>In the top menu, tap <strong>Extensions → Apps Script</strong>.</li>
+          <li>Delete any code there and paste the script below:</li>
+        </ol>
+
+        <div class="relative rounded-2xl bg-slate-950 border border-slate-800 p-3 select-text">
+          <button
+            id="copyAppsScriptBtn"
+            type="button"
+            class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition select-none"
+          >
+            Copy Script
+          </button>
+          <pre id="appsScriptCode" class="text-[11px] text-emerald-300 font-mono overflow-x-auto pt-6 leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Date", "Day", "Workout Focus", "Exercise", "Set", "Weight (kg)", "Reps", "Completed"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  data.rows.forEach(function(row) {
+    sheet.appendRow(row);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+
+        <ol start="4" class="list-decimal list-inside space-y-2 text-slate-700 dark:text-slate-300 leading-relaxed">
+          <li>Tap <strong>Deploy → New deployment</strong>, choose type <strong>Web app</strong>, set <em>Who has access</em> to <strong>Anyone</strong>, and tap <strong>Deploy</strong>.</li>
+          <li>Copy the <strong>Web app URL</strong>, paste it into the box in this app, and tap <strong>Save URL</strong>!</li>
+        </ol>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button
+          id="sheetsSetupDoneBtn"
+          type="button"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition"
+        >
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * DYNAMIC PWA MANIFEST & CUSTOM SVG ICON FOR HOME SCREEN INSTALL
+     */
+    (function setupPwaMetadata() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="256" y="310" font-family="sans-serif" font-weight="900" font-size="210" fill="#ffffff" text-anchor="middle">6D</text></svg>`;
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const appleIcon = document.createElement('link');
+        appleIcon.rel = 'apple-touch-icon';
+        appleIcon.href = iconUrl;
+        document.head.appendChild(appleIcon);
+
+        const manifestObj = {
+          name: '6-Day Gym Workout Coach',
+          short_name: '6D Gym App',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#059669',
+          icons: [
+            {
+              src: iconUrl,
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable',
+            },
+          ],
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        // Non-blocking fallback
+      }
+    })();
+
+    /**
+     * INLINE SVG SCHEMATICS FOR GYM MACHINES & SETUPS
+     */
+    const MACHINE_SVGS = {
+      flatBench: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="45" y="25" width="8" height="105" rx="3" fill="#64748b"/>
+          <rect x="207" y="25" width="8" height="105" rx="3" fill="#64748b"/>
+          <rect x="65" y="88" width="130" height="14" rx="5" fill="#10b981"/>
+          <rect x="85" y="102" width="10" height="28" fill="#475569"/>
+          <rect x="165" y="102" width="10" height="28" fill="#475569"/>
+          <line x1="20" y1="50" x2="240" y2="50" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+          <rect x="28" y="28" width="10" height="44" rx="3" fill="#38bdf8"/>
+          <rect x="222" y="28" width="10" height="44" rx="3" fill="#38bdf8"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">FLAT BENCH + BARBELL</text>
+        </svg>`,
+      inclineBench: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="30" y1="128" x2="230" y2="128" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          <rect x="65" y="102" width="38" height="12" rx="4" fill="#10b981"/>
+          <rect x="78" y="114" width="10" height="14" fill="#64748b"/>
+          <g transform="rotate(-30 105 106)">
+            <rect x="105" y="96" width="90" height="13" rx="5" fill="#10b981"/>
+          </g>
+          <line x1="155" y1="78" x2="155" y2="128" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 135 106 A 30 30 0 0 0 131 91" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="150" y="96" fill="#fbbf24" font-size="12" font-weight="bold">30°</text>
+          <rect x="112" y="42" width="24" height="10" rx="3" fill="#38bdf8"/>
+          <rect x="150" y="42" width="24" height="10" rx="3" fill="#38bdf8"/>
+          <text x="130" y="144" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">30° INCLINE BENCH (2 NOTCHES UP)</text>
+        </svg>`,
+      pecDeck: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="112" y="20" width="36" height="95" rx="5" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <line x1="65" y1="26" x2="195" y2="26" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+          <line x1="70" y1="26" x2="70" y2="85" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <line x1="190" y1="26" x2="190" y2="85" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <rect x="105" y="102" width="50" height="12" rx="4" fill="#10b981"/>
+          <rect x="125" y="114" width="10" height="16" fill="#64748b"/>
+          <path d="M 78 65 Q 105 78 118 68" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="122,65 113,64 117,72" fill="#10b981"/>
+          <path d="M 182 65 Q 155 78 142 68" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="138,65 147,64 143,72" fill="#10b981"/>
+          <text x="130" y="144" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">PEC DECK FLY (SQUEEZE INWARD)</text>
+        </svg>`,
+      cableCrossover: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="32" y="18" width="16" height="112" rx="4" fill="#475569"/>
+          <rect x="212" y="18" width="16" height="112" rx="4" fill="#475569"/>
+          <circle cx="52" cy="36" r="6" fill="#38bdf8"/>
+          <circle cx="208" cy="36" r="6" fill="#38bdf8"/>
+          <line x1="52" y1="36" x2="116" y2="82" stroke="#e2e8f0" stroke-width="2.5" stroke-dasharray="4 2"/>
+          <line x1="208" y1="36" x2="144" y2="82" stroke="#e2e8f0" stroke-width="2.5" stroke-dasharray="4 2"/>
+          <circle cx="116" cy="84" r="7" fill="none" stroke="#10b981" stroke-width="3.5"/>
+          <circle cx="144" cy="84" r="7" fill="none" stroke="#10b981" stroke-width="3.5"/>
+          <text x="130" y="144" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">DUAL CABLE CROSSOVER</text>
+        </svg>`,
+      dumbbells: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="42" y="55" width="14" height="40" rx="4" fill="#38bdf8"/>
+          <rect x="56" y="70" width="36" height="10" fill="#cbd5e1"/>
+          <rect x="92" y="55" width="14" height="40" rx="4" fill="#38bdf8"/>
+          <rect x="154" y="55" width="14" height="40" rx="4" fill="#38bdf8"/>
+          <rect x="168" y="70" width="36" height="10" fill="#cbd5e1"/>
+          <rect x="204" y="55" width="14" height="40" rx="4" fill="#38bdf8"/>
+          <path d="M 40 45 L 40 24" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="40,18 35,27 45,27" fill="#10b981"/>
+          <path d="M 220 45 L 220 24" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="220,18 215,27 225,27" fill="#10b981"/>
+          <text x="130" y="135" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">FREE-WEIGHT DUMBBELLS</text>
+        </svg>`,
+      seatedTricepMachine: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="168" y="25" width="34" height="98" rx="4" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <rect x="122" y="52" width="12" height="50" rx="4" fill="#475569"/>
+          <rect x="85" y="96" width="48" height="12" rx="4" fill="#10b981"/>
+          <line x1="78" y1="68" x2="108" y2="85" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 112 65 L 72 52" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 68 62 L 68 85" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="68,90 63,82 73,82" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SEATED TRICEPS EXTENSION MACHINE</text>
+        </svg>`,
+      pushups: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="25" y1="115" x2="235" y2="115" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <line x1="55" y1="108" x2="185" y2="62" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="202" cy="54" r="11" fill="#38bdf8"/>
+          <line x1="175" y1="68" x2="175" y2="113" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+          <text x="130" y="142" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">FLOOR PUSH-UPS (CHEST FINISHER)</text>
+        </svg>`,
+      latPulldown: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="115" y="18" width="12" height="110" fill="#475569"/>
+          <line x1="75" y1="18" x2="165" y2="18" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>
+          <line x1="160" y1="22" x2="160" y2="46" stroke="#e2e8f0" stroke-width="2.5"/>
+          <path d="M 110 54 L 125 46 L 195 46 L 210 54" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="113" cy="52" r="5" fill="#10b981"/>
+          <circle cx="207" cy="52" r="5" fill="#10b981"/>
+          <rect x="142" y="102" width="38" height="11" rx="4" fill="#10b981"/>
+          <rect x="138" y="80" width="22" height="10" rx="4" fill="#64748b"/>
+          <text x="130" y="142" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">GRAB WIDE ANGLED ENDS (OVERHAND)</text>
+        </svg>`,
+      seatedCableRow: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="35" y="20" width="26" height="105" rx="4" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <rect x="65" y="96" width="155" height="12" rx="4" fill="#10b981"/>
+          <rect x="95" y="108" width="10" height="18" fill="#64748b"/>
+          <rect x="195" y="108" width="10" height="18" fill="#64748b"/>
+          <line x1="75" y1="68" x2="88" y2="96" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+          <line x1="61" y1="78" x2="135" y2="78" stroke="#e2e8f0" stroke-width="2.5"/>
+          <polygon points="135,70 148,78 135,86" fill="#38bdf8"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SEATED CABLE ROW BENCH</text>
+        </svg>`,
+      facePull: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="38" y="15" width="22" height="115" rx="4" fill="#475569"/>
+          <circle cx="64" cy="48" r="6" fill="#38bdf8"/>
+          <line x1="64" y1="48" x2="128" y2="48" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="128" y1="48" x2="155" y2="34" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <line x1="128" y1="48" x2="155" y2="62" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <line x1="168" y1="48" x2="215" y2="48" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 3"/>
+          <text x="192" y="42" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">EYE LEVEL</text>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">BATMAN ROPE PULL TO FOREHEAD</text>
+        </svg>`,
+      preacherCurl: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="65" y="98" width="42" height="12" rx="4" fill="#475569"/>
+          <rect x="82" y="110" width="10" height="20" fill="#64748b"/>
+          <line x1="115" y1="92" x2="142" y2="54" stroke="#10b981" stroke-width="16" stroke-linecap="round"/>
+          <line x1="145" y1="78" x2="182" y2="46" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="182" cy="46" r="6" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">PREACHER CURL PAD (ARMS LOCKED)</text>
+        </svg>`,
+      lowCableCurl: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="42" y="16" width="24" height="114" rx="4" fill="#475569"/>
+          <circle cx="70" cy="118" r="6" fill="#10b981"/>
+          <line x1="70" y1="118" x2="145" y2="68" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="130" y1="68" x2="165" y2="68" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 178 86 Q 186 68 175 50" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="172,46 172,55 180,51" fill="#10b981"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">LOW CABLE PULLEY CURL ("GIRL MACHINE")</text>
+        </svg>`,
+      rdl: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="35" y1="125" x2="225" y2="125" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+          <line x1="115" y1="123" x2="108" y2="68" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+          <line x1="108" y1="68" x2="168" y2="54" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+          <line x1="162" y1="58" x2="156" y2="98" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <rect x="145" y="96" width="22" height="10" rx="3" fill="#fbbf24"/>
+          <path d="M 96 68 L 72 68" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="66,68 75,63 75,73" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">RDL: PUSH HIPS BACK, SOFT KNEES</text>
+        </svg>`,
+      legPressHigh: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="45" y1="72" x2="88" y2="112" stroke="#475569" stroke-width="12" stroke-linecap="round"/>
+          <rect x="85" y="106" width="35" height="12" rx="4" fill="#475569"/>
+          <line x1="105" y1="118" x2="215" y2="32" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+          <line x1="175" y1="22" x2="212" y2="72" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+          <rect x="172" y="25" width="14" height="22" rx="4" fill="#10b981" transform="rotate(-36 179 36)"/>
+          <text x="142" y="26" fill="#10b981" font-size="11" font-weight="bold">FEET HIGH!</text>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">45° LEG PRESS (HIGH FEET = KNEE SAFE)</text>
+        </svg>`,
+      hipAbductor: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="110" y="18" width="40" height="95" rx="4" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <rect x="102" y="96" width="56" height="12" rx="4" fill="#475569"/>
+          <rect x="68" y="66" width="22" height="26" rx="6" fill="#10b981"/>
+          <rect x="170" y="66" width="22" height="26" rx="6" fill="#10b981"/>
+          <path d="M 62 79 L 44 79" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="39,79 47,74 47,84" fill="#38bdf8"/>
+          <path d="M 198 79 L 216 79" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="221,79 213,74 213,84" fill="#38bdf8"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">HIP ABDUCTOR / ADDUCTOR MACHINE</text>
+        </svg>`,
+      legExtension: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="75" y="45" width="12" height="48" rx="4" fill="#475569"/>
+          <rect x="75" y="84" width="52" height="12" rx="4" fill="#475569"/>
+          <circle cx="128" cy="92" r="6" fill="#38bdf8"/>
+          <line x1="128" y1="92" x2="176" y2="82" stroke="#94a3b8" stroke-width="5"/>
+          <circle cx="176" cy="82" r="9" fill="#10b981"/>
+          <rect x="145" y="25" width="82" height="22" rx="6" fill="#fbbf24"/>
+          <text x="186" y="40" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">LIGHT & SLOW</text>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SEATED LEG EXTENSION</text>
+        </svg>`,
+      hangingLegRaise: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="65" y1="22" x2="195" y2="22" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          <line x1="115" y1="22" x2="115" y2="82" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+          <line x1="115" y1="82" x2="172" y2="76" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 155 104 Q 172 96 172 84" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">HANGING LEG RAISES + FLOOR PLANK</text>
+        </svg>`,
+      shoulderPressMachine: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="165" y="22" width="34" height="102" rx="4" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <rect x="115" y="46" width="12" height="54" rx="4" fill="#475569"/>
+          <rect x="78" y="94" width="48" height="12" rx="4" fill="#10b981"/>
+          <path d="M 155 44 L 96 36 L 96 24" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 80 42 L 80 18" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="80,12 75,20 85,20" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SEATED OVERHEAD SHOULDER PRESS</text>
+        </svg>`,
+      declineOrSmith: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="65" y1="20" x2="65" y2="128" stroke="#64748b" stroke-width="6"/>
+          <line x1="195" y1="20" x2="195" y2="128" stroke="#64748b" stroke-width="6"/>
+          <line x1="45" y1="54" x2="215" y2="54" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="85" y1="84" x2="175" y2="106" stroke="#10b981" stroke-width="12" stroke-linecap="round"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">DECLINE BENCH OR INCLINE SMITH</text>
+        </svg>`,
+      skullCrusher: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="55" y="95" width="150" height="13" rx="5" fill="#10b981"/>
+          <rect x="75" y="108" width="10" height="20" fill="#64748b"/>
+          <rect x="175" y="108" width="10" height="20" fill="#64748b"/>
+          <line x1="165" y1="90" x2="165" y2="50" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="165" y1="50" x2="196" y2="66" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="198" cy="67" r="7" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">LYING EZ-BAR / BB SKULL CRUSHERS</text>
+        </svg>`,
+      highCablePushdown: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="45" y="15" width="24" height="115" rx="4" fill="#475569"/>
+          <line x1="45" y1="18" x2="112" y2="18" stroke="#64748b" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="106" cy="22" r="5" fill="#38bdf8"/>
+          <line x1="106" y1="22" x2="106" y2="64" stroke="#e2e8f0" stroke-width="2.5"/>
+          <line x1="106" y1="64" x2="94" y2="82" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <line x1="106" y1="64" x2="118" y2="82" stroke="#10b981" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 134 62 L 134 94" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="134,100 129,91 139,91" fill="#fbbf24"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">HIGH CABLE TRICEPS PUSHDOWNS</text>
+        </svg>`,
+      plateLatPulldown: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="115" y="25" width="12" height="102" fill="#475569"/>
+          <line x1="65" y1="45" x2="185" y2="25" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="182" cy="26" r="16" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+          <rect x="65" y="96" width="42" height="12" rx="4" fill="#10b981"/>
+          <rect x="85" y="75" width="24" height="10" rx="4" fill="#64748b"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">PLATE-LOADED LAT PULLDOWN MACHINE</text>
+        </svg>`,
+      reversePecDeck: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="115" y="20" width="30" height="95" rx="4" fill="#334155"/>
+          <rect x="122" y="54" width="16" height="36" rx="4" fill="#475569"/>
+          <line x1="115" y1="30" x2="62" y2="55" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <line x1="145" y1="30" x2="198" y2="55" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+          <path d="M 75 72 Q 55 82 48 68" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 185 72 Q 205 82 212 68" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">REVERSE PEC DECK (FACE PAD, SWEEP BACK)</text>
+        </svg>`,
+      smithBoxSquat: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="75" y1="18" x2="75" y2="128" stroke="#64748b" stroke-width="6"/>
+          <line x1="185" y1="18" x2="185" y2="128" stroke="#64748b" stroke-width="6"/>
+          <line x1="55" y1="56" x2="205" y2="56" stroke="#38bdf8" stroke-width="6"/>
+          <rect x="65" y="96" width="52" height="12" rx="4" fill="#10b981"/>
+          <rect x="85" y="108" width="10" height="20" fill="#475569"/>
+          <text x="148" y="122" fill="#fbbf24" font-size="10" font-weight="bold">FEET FORWARD</text>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SMITH MACHINE BOX SQUAT (SHINS VERTICAL)</text>
+        </svg>`,
+      legPressCalves: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="75" y1="115" x2="205" y2="28" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+          <line x1="165" y1="22" x2="205" y2="75" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="198" cy="68" r="8" fill="#10b981"/>
+          <text x="140" y="88" fill="#10b981" font-size="10" font-weight="bold">TOES ON BOTTOM EDGE</text>
+          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">45° LEG PRESS CALF RAISES</text>
+        </svg>`,
+    };
+
+    /**
+     * 6-DAY GYM WORKOUT DATA
+     * Exact exercises, sets, reps, form cues, and "See Machine" visual guides.
+     */
+    const WORKOUT_PLAN = [
+      {
+        dayIndex: 0,
+        shortDay: 'Sun',
+        tabLabel: 'Sun (Push A)',
+        dayName: 'Sunday',
+        title: 'Push A — Chest, Side Delts & Triceps',
+        subtitle: 'Heavy Chest + Side Delts + Triceps (No overlapping fatigue)',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'sun-1',
+            name: 'Flat Barbell Bench Press',
+            targetText: '3 sets × 8–10 reps',
+            sets: 3,
+            defaultReps: '8-10',
+            cue: 'Main chest builder. Plant feet flat, pinch shoulder blades back on the bench, lower bar to mid-chest.',
+            machineGuide: {
+              svgKey: 'flatBench',
+              caption: 'Flat Bench Station + Barbell',
+              spotText: 'The completely flat padded bench inside the barbell rack (the first bench in the chest photo you shared).',
+              safetyCue: 'Pinch your shoulder blades together before lifting the bar out so your chest does the work instead of your front shoulders.',
+            },
+          },
+          {
+            id: 'sun-2',
+            name: 'Incline Bench Press (30° DB/BB)',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Set adjustable bench 2 notches up (~30°) with dumbbells, or use the fixed incline barbell station.',
+            machineGuide: {
+              svgKey: 'inclineBench',
+              caption: '30° Adjustable Bench with Dumbbells or Incline Rack',
+              spotText: 'Either the fixed angled barbell bench station or a free-weight adjustable bench lifted up 2 notches (~30 degrees) in front of the dumbbell rack.',
+              safetyCue: 'Do not set the bench too steep (45°+), or your shoulders will take over instead of your upper chest.',
+            },
+          },
+          {
+            id: 'sun-3',
+            name: 'Pec Deck Fly Machine',
+            targetText: '3 sets × 12–15 reps',
+            sets: 3,
+            defaultReps: '12-15',
+            cue: 'Squeeze handles together in front of your chest, then control the stretch back slowly.',
+            machineGuide: {
+              svgKey: 'pecDeck',
+              caption: 'Seated Pec Deck Fly Machine',
+              spotText: 'The seated machine with two long vertical padded arms on your left and right that you swing inward together in front of your chest.',
+              safetyCue: 'Adjust the seat height so the handles are at mid-chest level and keep a slight bend in your elbows.',
+            },
+          },
+          {
+            id: 'sun-4',
+            name: 'Dumbbell Lateral Raises',
+            targetText: '4 sets × 12–15 reps',
+            sets: 4,
+            defaultReps: '12-15',
+            cue: 'Raise dumbbells out to your sides up to shoulder height for wider shoulders; avoid swinging your body.',
+            machineGuide: {
+              svgKey: 'dumbbells',
+              caption: 'Free-Weight Dumbbells (Standing)',
+              spotText: 'Grab a pair of light-to-moderate dumbbells from the dumbbell rack and stand in an open space.',
+              safetyCue: 'Lead with your elbows and stop at shoulder height—no need to raise the weights higher than your shoulders.',
+            },
+          },
+          {
+            id: 'sun-5',
+            name: 'Seated Triceps Extension Machine',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Keep your elbows glued against the angled pad and press the handles down to full lockout.',
+            machineGuide: {
+              svgKey: 'seatedTricepMachine',
+              caption: 'Seated Triceps Extension Machine',
+              spotText: 'The seated arm machine with an angled elbow pad in front of you and two handles that you push downward (the first triceps photo you shared).',
+              safetyCue: 'Keep the backs of your upper arms pressed firmly into the cushion throughout the entire rep.',
+            },
+          },
+          {
+            id: 'sun-6',
+            name: 'Bodyweight Push-Ups (Finisher)',
+            targetText: '2 sets × max reps',
+            sets: 2,
+            defaultReps: 'Max',
+            cue: 'Stop 1–2 reps before failure. Lets your shoulder blades move freely after bench pressing.',
+            machineGuide: {
+              svgKey: 'pushups',
+              caption: 'Floor Bodyweight Push-Ups',
+              spotText: 'Any open floor or mat space in the gym—no machine needed.',
+              safetyCue: 'Keep your core tight (no sagging lower back) and stop 1–2 reps before total failure so your joints recover for Wednesday.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 1,
+        shortDay: 'Mon',
+        tabLabel: 'Mon (Pull A)',
+        dayName: 'Monday',
+        title: 'Pull A — Back, Rear Delts & Biceps',
+        subtitle: 'Back Width & Thickness + Batman Rope Pulls + Machine/Cable Biceps',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'mon-1',
+            name: 'Wide-Grip Cable Lat Pulldown',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Wide overhand grip on the angled ends, drive elbows down to ribs! Avoid grabbing the inner flat bar underhand.',
+            machineGuide: {
+              svgKey: 'latPulldown',
+              caption: 'Cable Lat Pulldown Station (Wide Overhand Grip)',
+              spotText: 'The overhead cable station with thigh roller pads and a long bar hanging from the top pulley.',
+              safetyCue: 'Grab the wide angled ends with palms facing AWAY from you, drop shoulders down first, and pull to your upper collarbone to stop the shoulder blade "tak" sound.',
+            },
+          },
+          {
+            id: 'mon-2',
+            name: 'Seated Cable Row (V-Bar)',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Keep chest tall, neutral V-bar grip, pull handle into your lower stomach and squeeze mid-back.',
+            machineGuide: {
+              svgKey: 'seatedCableRow',
+              caption: 'Seated Cable Row Bench (V-Bar Attachment)',
+              spotText: 'The low horizontal bench with metal footplates and a low pulley cable in front (the third back photo you shared).',
+              safetyCue: 'Keep your back straight—do not round forward or swing backward using lower-back momentum.',
+            },
+          },
+          {
+            id: 'mon-3',
+            name: 'Cable Face Pulls (Batman Rope Pull)',
+            targetText: '3 sets × 15 reps',
+            sets: 3,
+            defaultReps: '15',
+            cue: 'Set rope at eye level and pull toward your forehead/eyes with thumbs pointing backward.',
+            machineGuide: {
+              svgKey: 'facePull',
+              caption: 'Dual-Rope High Pulley at Eye Level',
+              spotText: 'Attach the double-ended black rope to the cable tower set at chest/eye height ("pulling the string like Batman to eye level").',
+              safetyCue: 'Pull the rope apart toward your temples/eyes while driving your elbows back—great for rear delts and shoulder health.',
+            },
+          },
+          {
+            id: 'mon-4',
+            name: 'Preacher Curl Machine',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Rest the backs of your arms flat on the cushion and curl smoothly without lifting your elbows.',
+            machineGuide: {
+              svgKey: 'preacherCurl',
+              caption: 'Seated Preacher Curl Machine',
+              spotText: 'The seated biceps station with a steep chest/arm pad where you rest both arms in front of you and curl the bar upward.',
+              safetyCue: 'Lower the weight under control until your arms are almost straight, then squeeze up without swinging your shoulders.',
+            },
+          },
+          {
+            id: 'mon-5',
+            name: 'Low Cable Bicep Curls ("Girl Machine")',
+            targetText: '3 sets × 12 reps',
+            sets: 3,
+            defaultReps: '12',
+            cue: 'Stand tall with elbows pinned to your ribs and curl the bar up for constant cable tension.',
+            machineGuide: {
+              svgKey: 'lowCableCurl',
+              caption: 'Low Cable Pulley Bicep Curl',
+              spotText: 'The cable tower with the pulley clip locked all the way down near the floor and a short straight/curl bar attached (the "girl machine" photo you shared).',
+              safetyCue: 'Keep your elbows pinned right by your sides—don’t let your elbows drift forward as you curl up.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 2,
+        shortDay: 'Tue',
+        tabLabel: 'Tue (Legs A)',
+        dayName: 'Tuesday',
+        title: 'Legs A — Knee-Safe Glutes, Hamstrings & Core',
+        subtitle: 'Zero-impact hip hinge + High-foot Leg Press (Stop immediately if sharp knee pain)',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'tue-1',
+            name: 'Dumbbell or Barbell RDL',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Hip hinge with soft, nearly straight knees. Push hips straight back until strong hamstring stretch.',
+            machineGuide: {
+              svgKey: 'rdl',
+              caption: 'Romanian Deadlift (RDL) — Hip Hinge',
+              spotText: 'Grab two medium dumbbells (or a barbell) in front of your thighs in an open floor area.',
+              safetyCue: 'Keep your knees almost straight (just unlocked) and push your butt backward like closing a car door—almost zero knee bend!',
+            },
+          },
+          {
+            id: 'tue-2',
+            name: '45° Leg Press (Feet High on Plate)',
+            targetText: '3 sets × 12–15 reps',
+            sets: 3,
+            defaultReps: '12-15',
+            cue: 'Place feet HIGH near the top edge of the metal platform so your shins stay vertical and protect your knees.',
+            machineGuide: {
+              svgKey: 'legPressHigh',
+              caption: '45° Angled Leg Press — Place Feet HIGH',
+              spotText: 'The angled sled machine where you sit back and push a large metal footplate upward at a 45-degree angle.',
+              safetyCue: 'Place your feet HIGH up on the platform (highlighted in green) and never lock your knees completely straight at the top.',
+            },
+          },
+          {
+            id: 'tue-3',
+            name: 'Hip Abductor / Adductor Machine',
+            targetText: '3 sets × 15 reps each way',
+            sets: 3,
+            defaultReps: '15',
+            cue: 'Push knees outward, then rotate pads to squeeze knees inward—stabilizes and protects your knee joint.',
+            machineGuide: {
+              svgKey: 'hipAbductor',
+              caption: 'Seated Hip Abductor / Adductor Machine',
+              spotText: 'The seated leg machine with two padded knee rests where you open your legs outward and squeeze inward (the fourth leg photo you shared).',
+              safetyCue: 'Strengthening your outer glutes and inner thighs keeps your kneecap tracking straight without wobbling.',
+            },
+          },
+          {
+            id: 'tue-4',
+            name: 'Seated Leg Extension (Light & Slow)',
+            targetText: '2 sets × 15 reps',
+            sets: 2,
+            defaultReps: '15',
+            cue: 'Light weight and slow tempo for quad blood flow. Skip immediately if you feel sharp kneecap pressure.',
+            machineGuide: {
+              svgKey: 'legExtension',
+              caption: 'Seated Leg Extension Machine (Light Weight)',
+              spotText: 'The seated quad machine with a single horizontal foam roller resting over your lower shins/ankles.',
+              safetyCue: 'Use light weight only. Mild thigh burn is good; any sharp pain behind the kneecap means skip this move completely.',
+            },
+          },
+          {
+            id: 'tue-5',
+            name: 'Hanging Leg Raises + Plank',
+            targetText: '3 sets × 12–15 reps / 45s',
+            sets: 3,
+            defaultReps: '12-15',
+            cue: 'Lift knees/legs smoothly without swinging, followed by a 45-second forearm plank on a mat.',
+            machineGuide: {
+              svgKey: 'hangingLegRaise',
+              caption: 'Pull-Up Bar / Captain’s Chair + Floor Plank',
+              spotText: 'Hang from any overhead pull-up bar (or use the dip/captain’s chair arm pads) and finish on an exercise mat.',
+              safetyCue: 'Curl your pelvis slightly upward as you raise your legs so your abs work instead of just your hip flexors.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 3,
+        shortDay: 'Wed',
+        tabLabel: 'Wed (Push B)',
+        dayName: 'Wednesday',
+        title: 'Push B — Shoulders, Chest Angles & Triceps',
+        subtitle: 'Fresh Overhead Shoulders (72h after Sunday) + Chest Angles + Triceps',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'wed-1',
+            name: 'Seated Shoulder Press Machine or Smith',
+            targetText: '3 sets × 8–10 reps',
+            sets: 3,
+            defaultReps: '8-10',
+            cue: 'Press straight overhead with lower back firmly against the seat pad.',
+            machineGuide: {
+              svgKey: 'shoulderPressMachine',
+              caption: 'Seated Overhead Shoulder Press Machine',
+              spotText: 'The seated machine with overhead handles beside your ears that you push straight up toward the ceiling (your first shoulder photo).',
+              safetyCue: 'Adjust the seat so the handles start right at ear/chin level and don’t arch your lower back off the pad.',
+            },
+          },
+          {
+            id: 'wed-2',
+            name: 'Decline Barbell OR Incline Smith Press',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Hit lower chest on the decline bench or upper chest inside the guided Smith machine.',
+            machineGuide: {
+              svgKey: 'declineOrSmith',
+              caption: 'Decline Bench Station OR Smith Machine',
+              spotText: 'Either the head-downward decline bench with ankle roller pads (third bench in your chest photo) OR an incline bench rolled inside the Smith Machine.',
+              safetyCue: 'If using the Smith Machine, twist the bar hooks securely onto the safety pegs when you finish your last rep.',
+            },
+          },
+          {
+            id: 'wed-3',
+            name: 'Cable Crossover Chest Flyes',
+            targetText: '3 sets × 12–15 reps',
+            sets: 3,
+            defaultReps: '12-15',
+            cue: 'Step slightly forward between the dual cables, keep soft elbows, and bring handles together.',
+            machineGuide: {
+              svgKey: 'cableCrossover',
+              caption: 'Dual Cable Crossover Station',
+              spotText: 'Stand in the center between the two tall cable towers holding a single D-handle in each hand (the second chest photo you shared).',
+              safetyCue: 'Keep one foot slightly in front of the other for balance and hug a big imaginary tree as your hands meet.',
+            },
+          },
+          {
+            id: 'wed-4',
+            name: 'Dumbbell Lateral Raises',
+            targetText: '4 sets × 12–15 reps',
+            sets: 4,
+            defaultReps: '12-15',
+            cue: 'Raise dumbbells out to shoulder height with controlled tempo for side-delt width.',
+            machineGuide: {
+              svgKey: 'dumbbells',
+              caption: 'Free-Weight Dumbbells (Standing)',
+              spotText: 'Grab a pair of light dumbbells from the rack—keep the weight light enough that you don’t have to swing your hips.',
+              safetyCue: 'Lower the dumbbells slowly over 2 seconds on every rep.',
+            },
+          },
+          {
+            id: 'wed-5',
+            name: 'Lying EZ-Bar / Barbell Skull Crushers',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Lie on a flat bench, bend only your elbows to lower the bar behind/above your head, and lift back up.',
+            machineGuide: {
+              svgKey: 'skullCrusher',
+              caption: 'Flat Bench + EZ-Curl Bar or Short Barbell',
+              spotText: 'The exercise you described: lying flat on a bench holding a bar/EZ-bar, lowering it over/behind your head, and lifting up again.',
+              safetyCue: 'Keep your upper arms angled slightly back toward your head so your triceps stay under tension even at the top.',
+            },
+          },
+          {
+            id: 'wed-6',
+            name: 'High Cable Triceps Pushdowns',
+            targetText: '3 sets × 12 reps',
+            sets: 3,
+            defaultReps: '12',
+            cue: 'Use the rope or single handle on a high pulley; pin elbows to ribs and extend straight down.',
+            machineGuide: {
+              svgKey: 'highCablePushdown',
+              caption: 'High Cable Pulley Triceps Pushdown',
+              spotText: 'Set the cable pulley clip to the highest notch at the top of the tower with a rope or single handle (the second triceps photo you shared).',
+              safetyCue: 'Keep your elbows locked tightly by your sides—only your forearms should move.',
+            },
+          },
+          {
+            id: 'wed-7',
+            name: 'Bodyweight Push-Ups (Finisher)',
+            targetText: '2 sets × max reps',
+            sets: 2,
+            defaultReps: 'Max',
+            cue: 'Final chest & triceps burnout—stop 1–2 reps before total failure.',
+            machineGuide: {
+              svgKey: 'pushups',
+              caption: 'Floor Bodyweight Push-Ups',
+              spotText: 'Any open floor space—final upper-body finisher before Thursday’s Pull B day.',
+              safetyCue: 'Keep a straight line from head to heels and breathe steadily.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 4,
+        shortDay: 'Thu',
+        tabLabel: 'Thu (Pull B)',
+        dayName: 'Thursday',
+        title: 'Pull B — Heavy Back, Rear Delts & Dumbbell Biceps',
+        subtitle: 'Plate-Loaded Vertical Pulldown + Wide Row + Dumbbell Biceps',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'thu-1',
+            name: 'Plate-Loaded Lat Pulldown Machine',
+            targetText: '3 sets × 8–10 reps',
+            sets: 3,
+            defaultReps: '8-10',
+            cue: 'Load weight plates onto the arms, sit facing the thigh pad, and pull elbows down to your hips.',
+            machineGuide: {
+              svgKey: 'plateLatPulldown',
+              caption: 'Plate-Loaded Lat Pulldown Combo Machine',
+              spotText: 'The heavy black plate-loaded machine where you sit facing the frame and pull two overhead lever arms down (your second back photo).',
+              safetyCue: 'Drive your elbows straight down toward your pockets and pause for 1 second at the bottom squeeze.',
+            },
+          },
+          {
+            id: 'thu-2',
+            name: 'Seated Cable Row (Wide Overhand Grip)',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Attach the long lat bar to the seated row machine with an overhand grip and pull toward lower chest.',
+            machineGuide: {
+              svgKey: 'seatedCableRow',
+              caption: 'Seated Cable Row (Wide Overhand Bar)',
+              spotText: 'Use the same low seated row bench as Monday, but clip on the wider bar with palms facing downward.',
+              safetyCue: 'Pull the bar toward your lower chest with elbows flared slightly out to hit upper back and rear delts.',
+            },
+          },
+          {
+            id: 'thu-3',
+            name: 'Reverse Pec Deck Fly (Rear Delts)',
+            targetText: '3 sets × 15 reps',
+            sets: 3,
+            defaultReps: '15',
+            cue: 'Sit facing the chest pad, grab the outer handles, and sweep your arms straight backward.',
+            machineGuide: {
+              svgKey: 'reversePecDeck',
+              caption: 'Reverse Pec Deck Rear Delt Machine',
+              spotText: 'The same Pec Deck machine from Sunday, but set the arms all the way back, sit facing the chest pad, and push backward (your second shoulder photo).',
+              safetyCue: 'Keep your shoulders down away from your ears so your rear delts work instead of your neck/traps.',
+            },
+          },
+          {
+            id: 'thu-4',
+            name: 'Dumbbell Alternating Bicep Curls',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Curl one dumbbell at a time while twisting your pinky upward at the top; lower slowly.',
+            machineGuide: {
+              svgKey: 'dumbbells',
+              caption: 'Standing Dumbbell Alternating Curls',
+              spotText: 'Grab a pair of dumbbells from the rack—keep elbows pinned to your ribs.',
+              safetyCue: 'Control the weight on the way down for 2 seconds instead of letting it drop.',
+            },
+          },
+          {
+            id: 'thu-5',
+            name: 'Dumbbell Hammer Curls',
+            targetText: '3 sets × 10–12 reps',
+            sets: 3,
+            defaultReps: '10-12',
+            cue: 'Hold dumbbells with palms facing each other (like holding a hammer) to build forearm & arm thickness.',
+            machineGuide: {
+              svgKey: 'dumbbells',
+              caption: 'Standing Dumbbell Hammer Curls',
+              spotText: 'Same dumbbells—keep your thumbs pointing straight up/forward throughout the curl.',
+              safetyCue: 'Avoid swinging your torso backward to lift the dumbbells.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 5,
+        shortDay: 'Fri',
+        tabLabel: 'Fri (Legs B)',
+        dayName: 'Friday',
+        title: 'Legs B — Light Knee Prehab & Core',
+        subtitle: 'Low-impact lower body & calves before Saturday’s full rest day',
+        isRestDay: false,
+        exercises: [
+          {
+            id: 'fri-1',
+            name: 'Smith Machine Box Squat (or High Leg Press)',
+            targetText: '3 sets × 12 reps',
+            sets: 3,
+            defaultReps: '12',
+            cue: 'Place a flat bench behind you inside the Smith Machine, step feet forward, and sit hips back.',
+            machineGuide: {
+              svgKey: 'smithBoxSquat',
+              caption: 'Smith Machine Box Squat (Feet Forward)',
+              spotText: 'The guided barbell frame ("bench press machine for squat" you mentioned) with a flat bench placed behind you to tap your hips onto.',
+              safetyCue: 'Step your feet forward in front of the bar so your shins stay straight vertical—this keeps pressure off your kneecap.',
+            },
+          },
+          {
+            id: 'fri-2',
+            name: 'Dumbbell RDL',
+            targetText: '3 sets × 12 reps',
+            sets: 3,
+            defaultReps: '12',
+            cue: 'Controlled hip hinge with dumbbells sliding along thighs; feel the stretch in hamstrings.',
+            machineGuide: {
+              svgKey: 'rdl',
+              caption: 'Dumbbell Romanian Deadlift (RDL)',
+              spotText: 'Free-weight dumbbells in an open floor area.',
+              safetyCue: 'Keep your back flat and stop lowering as soon as your hips stop moving backward.',
+            },
+          },
+          {
+            id: 'fri-3',
+            name: 'Seated Hip Abductor Machine',
+            targetText: '3 sets × 15 reps',
+            sets: 3,
+            defaultReps: '15',
+            cue: 'Push knees outward smoothly and pause 1 second at peak contraction for glute/knee stability.',
+            machineGuide: {
+              svgKey: 'hipAbductor',
+              caption: 'Seated Hip Abductor Machine (Push Outward)',
+              spotText: 'The seated outer/inner thigh machine—set pads to push your knees outward.',
+              safetyCue: 'Sit tall against the backrest and move smoothly without bouncing the weight stack.',
+            },
+          },
+          {
+            id: 'fri-4',
+            name: '45° Leg Press Calf Raises',
+            targetText: '3 sets × 15 reps',
+            sets: 3,
+            defaultReps: '15',
+            cue: 'Place just the balls of your feet on the bottom edge of the sled with knees slightly unlocked.',
+            machineGuide: {
+              svgKey: 'legPressCalves',
+              caption: '45° Leg Press Calf Raises',
+              spotText: 'Use the 45° Leg Press sled, sliding your feet down so only your toes/balls of feet rest on the bottom edge.',
+              safetyCue: 'Keep a tiny bend in your knees (never hyperextended/locked straight) while pressing through your toes.',
+            },
+          },
+          {
+            id: 'fri-5',
+            name: 'Hanging Leg Raises + 10–15m Incline Walk',
+            targetText: '3 sets × 12–15 reps',
+            sets: 3,
+            defaultReps: '12-15',
+            cue: 'Finish with 3 sets of core raises and 10–15 mins brisk incline treadmill walk (or backward walk for knee rehab).',
+            machineGuide: {
+              svgKey: 'hangingLegRaise',
+              caption: 'Hanging Leg Raises + Treadmill Incline Walk',
+              spotText: 'Pull-up bar for leg raises, followed by any treadmill set at 6–10% incline at a comfortable walking pace.',
+              safetyCue: 'Walking slowly backward on an incline treadmill for 5–10 minutes is one of the best knee-strengthening finishers.',
+            },
+          },
+        ],
+      },
+      {
+        dayIndex: 6,
+        shortDay: 'Sat',
+        tabLabel: 'Sat (Rest)',
+        dayName: 'Saturday',
+        title: 'Full Rest & Recovery Day',
+        subtitle: 'No gym, no 100 push-ups — muscles repair and grow while you rest!',
+        isRestDay: true,
+        exercises: [],
+      },
+    ];
+
+    /**
+     * APPLICATION STATE & STORAGE
+     */
+    const STORAGE_KEY = 'gymTracker6Day_v2';
+    const HISTORY_KEY = 'gymTracker6Day_history_v1';
+    const THEME_KEY = 'gymTracker6Day_theme';
+    const WEBHOOK_KEY = 'gymTracker6Day_sheetsWebhook';
+
+    let appState = loadState();
+    let workoutHistory = loadHistory();
+    let sheetsWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
+    let selectedDayIndex = new Date().getDay(); // 0 = Sun ... 6 = Sat
+    let currentTab = 'workout'; // 'workout' | 'analytics'
+    let resetConfirmTimeout = null;
+    let isResetArmed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load workout state:', e);
+      }
+      return {};
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Failed to save workout state:', e);
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.error('Failed to load workout history:', e);
+      }
+      return [];
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(workoutHistory));
+      } catch (e) {
+        console.error('Failed to save workout history:', e);
+      }
+    }
+
+    function getExerciseState(ex) {
+      if (!appState[ex.id]) {
+        appState[ex.id] = {
+          setCount: ex.sets,
+          sets: {},
+        };
+      }
+      if (!appState[ex.id].setCount) {
+        appState[ex.id].setCount = ex.sets;
+      }
+      return appState[ex.id];
+    }
+
+    function getSetData(ex, setIdx) {
+      const exState = getExerciseState(ex);
+      if (!exState.sets[setIdx]) {
+        const prevSet = exState.sets[setIdx - 1] || {};
+        const inheritedWeight = setIdx > 1 ? (prevSet.weight || '') : '';
+        const inheritedReps = setIdx > 1 ? (prevSet.reps || '') : '';
+
+        exState.sets[setIdx] = {
+          done: false,
+          weight: inheritedWeight,
+          reps: inheritedReps,
+          placeholderReps: ex.defaultReps || '',
+        };
+      }
+      return exState.sets[setIdx];
+    }
+
+    /**
+     * ADD / REMOVE FLEXIBLE SETS PER EXERCISE
+     */
+    function addSetToExercise(exerciseId) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex) return;
+      const exState = getExerciseState(ex);
+      if (exState.setCount >= 8) {
+        showToast('Maximum 8 sets per exercise reached');
+        return;
+      }
+      const prevSet = getSetData(ex, exState.setCount);
+      exState.setCount += 1;
+      exState.sets[exState.setCount] = {
+        done: false,
+        weight: prevSet.weight || '',
+        reps: prevSet.reps || '',
+        placeholderReps: ex.defaultReps || '',
+      };
+      const newSet = exState.sets[exState.setCount];
+      saveState();
+      renderDayContent();
+      const copiedNote = newSet.weight ? ` (${newSet.weight}kg copied)` : '';
+      showToast(`Added Set ${exState.setCount}${copiedNote}`);
+    }
+
+    function removeSetFromExercise(exerciseId) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex) return;
+      const exState = getExerciseState(ex);
+      if (exState.setCount <= 1) {
+        showToast('At least 1 set is required');
+        return;
+      }
+      delete exState.sets[exState.setCount];
+      exState.setCount -= 1;
+      saveState();
+      renderDayContent();
+      showToast(`Removed extra set (${exState.setCount} sets left)`);
+    }
+
+    function findExerciseById(exerciseId) {
+      for (const day of WORKOUT_PLAN) {
+        const found = day.exercises.find((e) => e.id === exerciseId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    /**
+     * AUTOMATIC PROGRESSIVE OVERLOAD LEVEL-UP COACH (#1)
+     */
+    function getLevelUpRecommendation(ex) {
+      if (!workoutHistory || workoutHistory.length === 0) return null;
+
+      for (const session of workoutHistory) {
+        const loggedEx = session.exercises.find(
+          (item) => item.id === ex.id || item.name === ex.name
+        );
+        if (loggedEx && loggedEx.sets && loggedEx.sets.length > 0) {
+          const repMatches = String(ex.defaultReps).match(/\d+/g);
+          if (!repMatches) return null;
+          const topTargetRep = parseInt(repMatches[repMatches.length - 1], 10);
+
+          let maxWeightUsed = 0;
+          let allSetsHitTarget = true;
+          let completedCount = 0;
+
+          loggedEx.sets.forEach((s) => {
+            if (s.weight > maxWeightUsed) maxWeightUsed = s.weight;
+            const actualReps = parseInt(s.reps, 10) || s.numericReps || 0;
+            if (s.done) completedCount += 1;
+            if (actualReps < topTargetRep) {
+              allSetsHitTarget = false;
+            }
+          });
+
+          if (maxWeightUsed > 0 && completedCount >= ex.sets && allSetsHitTarget) {
+            const suggestedWeight = maxWeightUsed + 2.5;
+            return {
+              lastWeight: maxWeightUsed,
+              suggestedWeight,
+              topTargetRep,
+            };
+          }
+          return null;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * "SEE MACHINE" VISUAL GUIDE MODAL
+     */
+    function openMachineModal(exerciseId) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex || !ex.machineGuide) return;
+
+      const guide = ex.machineGuide;
+      document.getElementById('modalMachineTitle').textContent = ex.name;
+      document.getElementById('modalSvgContainer').innerHTML = MACHINE_SVGS[guide.svgKey] || '';
+      document.getElementById('modalDiagramCaption').textContent = guide.caption;
+      document.getElementById('modalSpotText').textContent = guide.spotText;
+      document.getElementById('modalCueText').textContent = guide.safetyCue;
+
+      const modal = document.getElementById('machineModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMachineModal() {
+      const modal = document.getElementById('machineModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * THEME HANDLING
+     */
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled');
+    }
+
+    /**
+     * TOAST FEEDBACK (No alert/confirm)
+     */
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      banner.classList.remove('opacity-0', '-translate-y-2');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.remove('opacity-100', 'translate-y-0');
+        banner.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    /**
+     * RENDER DAY TABS
+     */
+    function renderDayTabs() {
+      const container = document.getElementById('dayTabs');
+      const todayIdx = new Date().getDay();
+      const todayPlan = WORKOUT_PLAN[todayIdx];
+
+      document.getElementById('todayIndicator').textContent =
+        `Today is ${todayPlan.dayName}: ${todayPlan.title}`;
+
+      container.innerHTML = WORKOUT_PLAN.map((day) => {
+        const isSelected = day.dayIndex === selectedDayIndex;
+        const isToday = day.dayIndex === todayIdx;
+
+        let btnClasses =
+          'relative flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-95 border ';
+
+        if (isSelected) {
+          btnClasses +=
+            'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/20';
+        } else if (isToday) {
+          btnClasses +=
+            'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700';
+        } else {
+          btnClasses +=
+            'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+
+        const todayDot = isToday
+          ? `<span class="inline-block w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-amber-500'} ml-1.5 align-middle"></span>`
+          : '';
+
+        return `
+          <button
+            type="button"
+            onclick="selectDay(${day.dayIndex})"
+            class="${btnClasses}"
+            data-day-tab="${day.dayIndex}"
+          >
+            ${day.tabLabel}${todayDot}
+          </button>
+        `;
+      }).join('');
+
+      const activeTab = container.querySelector(`[data-day-tab="${selectedDayIndex}"]`);
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }
+    }
+
+    function selectDay(dayIndex) {
+      selectedDayIndex = dayIndex;
+      disarmResetButton();
+      renderDayTabs();
+      renderDayContent();
+    }
+
+    /**
+     * RENDER SELECTED DAY WORKOUT & CARDS
+     */
+    function renderDayContent() {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      const todayIdx = new Date().getDay();
+
+      document.getElementById('dayBadge').textContent = plan.dayName.toUpperCase();
+      document.getElementById('dayTitle').textContent = plan.title;
+      document.getElementById('daySubtitle').textContent = plan.subtitle;
+
+      const todayPill = document.getElementById('todayPill');
+      if (plan.dayIndex === todayIdx) {
+        todayPill.classList.remove('hidden');
+      } else {
+        todayPill.classList.add('hidden');
+      }
+
+      const progressWrapper = document.getElementById('progressWrapper');
+      const volumeTipBanner = document.getElementById('volumeTipBanner');
+      const resetBtn = document.getElementById('resetChecksBtn');
+      const saveCard = document.getElementById('saveSessionCard');
+      const listContainer = document.getElementById('exerciseList');
+
+      if (plan.isRestDay) {
+        progressWrapper.classList.add('hidden');
+        volumeTipBanner.classList.add('hidden');
+        resetBtn.classList.add('hidden');
+        saveCard.classList.add('hidden');
+
+        listContainer.innerHTML = `
+          <div class="animate-card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center shadow-sm">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+              <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </div>
+            <h3 class="text-2xl font-extrabold mb-2">Full Recovery Day</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+              Your muscles grow while you rest—not while you lift. Skip the gym and skip the 100 daily push-ups today so your chest, shoulders, and elbows are 100% charged for Sunday's Push A session.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 text-left">
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase">Hydration & Protein</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Hit your daily protein target and drink plenty of water for muscle repair.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase">Light Mobility</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Gentle walking or light stretching only—keep heart rate and joint stress low.</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase">7–9 Hours Sleep</div>
+                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Deep sleep drives peak strength recovery for tomorrow's Flat Bench Press.</p>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      progressWrapper.classList.remove('hidden');
+      volumeTipBanner.classList.remove('hidden');
+      resetBtn.classList.remove('hidden');
+      saveCard.classList.remove('hidden');
+
+      listContainer.innerHTML = plan.exercises
+        .map((ex, idx) => {
+          const exState = getExerciseState(ex);
+          const activeSetCount = exState.setCount;
+          let setsRowsHtml = '';
+          let completedInCard = 0;
+
+          for (let s = 1; s <= activeSetCount; s++) {
+            const setData = getSetData(ex, s);
+            if (setData.done) completedInCard++;
+
+            const rowHighlight = setData.done
+              ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
+              : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80';
+
+            setsRowsHtml += `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${rowHighlight}" id="set-row-${ex.id}-${s}">
+                <!-- Interactive Set Checkbox -->
+                <label class="flex items-center gap-2.5 cursor-pointer select-none min-w-[84px]">
+                  <input
+                    type="checkbox"
+                    ${setData.done ? 'checked' : ''}
+                    onchange="toggleSetDone('${ex.id}', ${s}, this.checked)"
+                    class="w-6 h-6 rounded-lg accent-emerald-600 cursor-pointer border-slate-300 dark:border-slate-600"
+                  />
+                  <span class="text-sm font-extrabold ${setData.done ? 'text-emerald-700 dark:text-emerald-300 line-through' : 'text-slate-800 dark:text-slate-200'}">
+                    Set ${s}
+                  </span>
+                </label>
+
+                <!-- Weight (kg) with Quick +2.5kg Stepper & Reps Inputs -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-1 justify-end">
+                  <div class="flex items-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500">
+                    <div class="relative w-16 sm:w-20">
+                      <input
+                        type="number"
+                        inputmode="decimal"
+                        step="0.5"
+                        placeholder="0"
+                        value="${escapeHtml(setData.weight)}"
+                        data-field-input="${ex.id}-${s}-weight"
+                        oninput="updateSetField('${ex.id}', ${s}, 'weight', this.value)"
+                        aria-label="Set ${s} Weight in kg"
+                        class="w-full pl-2 pr-6 py-2 text-sm font-bold text-right bg-transparent focus:outline-none text-slate-900 dark:text-white select-text"
+                      />
+                      <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 pointer-events-none">kg</span>
+                    </div>
+                    <button
+                      type="button"
+                      onclick="stepSetWeight('${ex.id}', ${s}, 2.5)"
+                      title="Increase weight by 2.5 kg for this and following sets"
+                      class="px-2 py-2 bg-slate-100 hover:bg-emerald-100 dark:bg-slate-900 dark:hover:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-extrabold text-xs border-l border-slate-200 dark:border-slate-800 active:scale-95 transition"
+                    >
+                      +2.5
+                    </button>
+                  </div>
+
+                  <div class="relative w-20 sm:w-24">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="${escapeHtml(ex.defaultReps)}"
+                      value="${escapeHtml(setData.reps)}"
+                      data-field-input="${ex.id}-${s}-reps"
+                      oninput="updateSetField('${ex.id}', ${s}, 'reps', this.value)"
+                      aria-label="Set ${s} Reps completed"
+                      class="w-full pl-2 pr-8 py-2 rounded-lg text-sm font-bold text-right bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white select-text"
+                    />
+                    <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 pointer-events-none">reps</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const allSetsDone = completedInCard === activeSetCount;
+          const levelUpInfo = getLevelUpRecommendation(ex);
+          const levelUpBannerHtml = levelUpInfo
+            ? `
+              <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200 leading-snug">
+                  🎯 <strong>Ready to Level Up!</strong> You hit ${levelUpInfo.topTargetRep} reps at ${levelUpInfo.lastWeight}kg last time — try <strong>${levelUpInfo.suggestedWeight}kg</strong> today!
+                </div>
+                <button
+                  type="button"
+                  onclick="applySuggestedWeight('${ex.id}', ${levelUpInfo.suggestedWeight})"
+                  class="flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95 transition"
+                >
+                  Set ${levelUpInfo.suggestedWeight}kg
+                </button>
+              </div>
+            `
+            : '';
+
+          return `
+            <article class="animate-card rounded-2xl bg-white dark:bg-slate-900 border ${allSetsDone ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} p-4 shadow-sm transition-colors">
+              <!-- Exercise Title, See Machine Button & Set Counter -->
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
+                  <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-base sm:text-lg font-extrabold leading-snug text-slate-900 dark:text-white">
+                        ${ex.name}
+                      </h3>
+                      <!-- Prominent "See Machine" Visual Guide Button -->
+                      <button
+                        type="button"
+                        onclick="openMachineModal('${ex.id}')"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-sm transition"
+                      >
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span>See Machine</span>
+                      </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 mt-1.5">
+                      <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                        Target: ${ex.targetText}
+                      </span>
+                      <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${allSetsDone ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">
+                        ${completedInCard}/${activeSetCount} Done
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              ${levelUpBannerHtml}
+
+              <!-- Form Cue Callout -->
+              <div class="mt-3 p-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 flex items-start gap-2">
+                <span class="text-amber-600 dark:text-amber-400 font-extrabold text-xs uppercase tracking-wider mt-0.5 flex-shrink-0">
+                  Cue:
+                </span>
+                <p class="text-xs sm:text-[13px] font-medium text-amber-950 dark:text-amber-200 leading-relaxed">
+                  ${ex.cue}
+                </p>
+              </div>
+
+              <!-- Set Checkboxes & Inputs -->
+              <div class="mt-3 space-y-2">
+                ${setsRowsHtml}
+              </div>
+
+              <!-- Flexible Set Controls (+ Add Set / - Remove Set) -->
+              <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  Need a 4th or 5th set?
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="removeSetFromExercise('${ex.id}')"
+                    aria-label="Remove one set"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 active:scale-95 transition"
+                  >
+                    − Set
+                  </button>
+                  <button
+                    type="button"
+                    onclick="addSetToExercise('${ex.id}')"
+                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800 active:scale-95 transition"
+                  >
+                    + Add Set
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      updateProgressBar();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * SET INTERACTIONS & PROGRESS
+     */
+    function toggleSetDone(exerciseId, setIdx, isChecked) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex) return;
+      const setData = getSetData(ex, setIdx);
+      setData.done = isChecked;
+      saveState();
+      renderDayContent();
+
+      if (isChecked) {
+        showToast(`Set ${setIdx} checked off!`);
+      }
+    }
+
+    function updateSetField(exerciseId, setIdx, field, value) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex) return;
+      const exState = getExerciseState(ex);
+      const setData = getSetData(ex, setIdx);
+
+      // Update the edited set and cascade downward to all sets after it
+      setData[field] = value;
+
+      for (let s = setIdx + 1; s <= exState.setCount; s++) {
+        const targetSet = getSetData(ex, s);
+        targetSet[field] = value;
+        const inputEl = document.querySelector(`[data-field-input="${exerciseId}-${s}-${field}"]`);
+        if (inputEl) {
+          inputEl.value = value;
+        }
+      }
+
+      saveState();
+    }
+
+    function stepSetWeight(exerciseId, setIdx, delta) {
+      const ex = findExerciseById(exerciseId);
+      if (!ex) return;
+      const setData = getSetData(ex, setIdx);
+      const currentVal = parseFloat(setData.weight) || 0;
+      const nextVal = Math.max(0, +(currentVal + delta).toFixed(2));
+      const strVal = String(nextVal);
+
+      const inputEl = document.querySelector(`[data-field-input="${exerciseId}-${setIdx}-weight"]`);
+      if (inputEl) {
+        inputEl.value = strVal;
+      }
+      updateSetField(exerciseId, setIdx, 'weight', strVal);
+      showToast(`Set ${setIdx}+ updated to ${nextVal} kg`);
+    }
+
+    function applySuggestedWeight(exerciseId, newWeight) {
+      updateSetField(exerciseId, 1, 'weight', String(newWeight));
+      renderDayContent();
+      showToast(`Updated all sets to ${newWeight}kg — crush it!`);
+    }
+
+    function updateProgressBar() {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      if (!plan || plan.isRestDay) return;
+
+      let totalSets = 0;
+      let doneSets = 0;
+
+      plan.exercises.forEach((ex) => {
+        const exState = getExerciseState(ex);
+        for (let s = 1; s <= exState.setCount; s++) {
+          totalSets += 1;
+          if (getSetData(ex, s).done) {
+            doneSets += 1;
+          }
+        }
+      });
+
+      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById('progressText').textContent = `${doneSets} / ${totalSets} Sets Done (${pct}%)`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    /**
+     * ANALYTICS DASHBOARD & CSV EXPORT HELPERS
+     */
+    function renderAnalyticsDashboard() {
+      const totalWorkouts = workoutHistory.length;
+      let totalSets = 0;
+      let totalVolume = 0;
+      const prMap = {};
+
+      [...workoutHistory].reverse().forEach((session) => {
+        totalSets += session.totalSets || 0;
+        totalVolume += session.totalVolume || 0;
+
+        (session.exercises || []).forEach((ex) => {
+          let sessionBestWeight = 0;
+          let sessionBestReps = '';
+          (ex.sets || []).forEach((s) => {
+            const w = parseFloat(s.weight) || 0;
+            if (w > sessionBestWeight) {
+              sessionBestWeight = w;
+              sessionBestReps = s.reps || '';
+            }
+          });
+
+          if (sessionBestWeight > 0) {
+            if (!prMap[ex.name]) {
+              prMap[ex.name] = {
+                name: ex.name,
+                firstWeight: sessionBestWeight,
+                bestWeight: sessionBestWeight,
+                bestReps: sessionBestReps,
+                lastDate: session.displayDate,
+              };
+            } else {
+              if (sessionBestWeight >= prMap[ex.name].bestWeight) {
+                prMap[ex.name].bestWeight = sessionBestWeight;
+                prMap[ex.name].bestReps = sessionBestReps;
+                prMap[ex.name].lastDate = session.displayDate;
+              }
+            }
+          }
+        });
+      });
+
+      document.getElementById('statTotalWorkouts').textContent = totalWorkouts;
+      document.getElementById('statTotalSets').textContent = totalSets;
+      document.getElementById('statTotalVolume').textContent = `${totalVolume.toLocaleString()} kg`;
+
+      const prContainer = document.getElementById('prListContainer');
+      const prItems = Object.values(prMap);
+      if (prItems.length === 0) {
+        prContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 text-center">
+            No weights logged yet. Complete a workout and tap <strong>"Finish & Save Workout"</strong> to track your strength PRs!
+          </div>
+        `;
+      } else {
+        prContainer.innerHTML = prItems
+          .map((item) => {
+            const gain = +(item.bestWeight - item.firstWeight).toFixed(2);
+            const gainBadge =
+              gain > 0
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">+${gain} kg</span>`
+                : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Baseline</span>`;
+
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Best set: ${item.bestWeight} kg × ${escapeHtml(item.bestReps)} reps (${escapeHtml(item.lastDate)})</div>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  ${gainBadge}
+                  <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${item.bestWeight} kg</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      const historyContainer = document.getElementById('historyListContainer');
+      if (workoutHistory.length === 0) {
+        historyContainer.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 text-center">
+            Your saved workouts will appear here.
+          </div>
+        `;
+      } else {
+        historyContainer.innerHTML = workoutHistory
+          .map((session) => {
+            const exSummary = (session.exercises || [])
+              .map((ex) => {
+                const setsStr = (ex.sets || [])
+                  .map((s) => `S${s.setNumber}: ${s.weight}kg×${s.reps}`)
+                  .join(', ');
+                return `<div class="text-[11px] text-slate-600 dark:text-slate-300"><strong class="text-slate-800 dark:text-slate-100">${escapeHtml(ex.name)}:</strong> ${escapeHtml(setsStr)}</div>`;
+              })
+              .join('');
+
+            return `
+              <details class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 p-3">
+                <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400">${escapeHtml(session.displayDate)}</span>
+                    <div class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(session.title)}</div>
+                  </div>
+                  <div class="text-right text-xs font-bold text-slate-500 dark:text-slate-400">
+                    <div>${session.totalSets} sets</div>
+                    <div>${(session.totalVolume || 0).toLocaleString()} kg</div>
+                  </div>
+                </summary>
+                <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
+                  ${exSummary}
+                </div>
+              </details>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function buildCsvRows() {
+      const rows = [
+        ['Date', 'Day', 'Workout Focus', 'Exercise', 'Set', 'Weight (kg)', 'Reps', 'Completed'],
+      ];
+
+      [...workoutHistory].reverse().forEach((session) => {
+        (session.exercises || []).forEach((ex) => {
+          (ex.sets || []).forEach((s) => {
+            rows.push([
+              session.isoDate,
+              session.dayName,
+              session.title,
+              ex.name,
+              s.setNumber,
+              s.weight,
+              s.reps,
+              s.done ? 'Yes' : 'No',
+            ]);
+          });
+        });
+      });
+
+      return rows;
+    }
+
+    function downloadGoogleSheetsCsv() {
+      const rows = buildCsvRows();
+      if (rows.length <= 1) {
+        showToast('Save at least 1 workout first before exporting CSV!');
+        return;
+      }
+
+      const csvContent = rows
+        .map((r) =>
+          r
+            .map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`)
+            .join(',')
+        )
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `gym-workout-log-${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded! Open it in Google Sheets or Excel.');
+    }
+
+    function copyRowsForGoogleSheets() {
+      const rows = buildCsvRows();
+      if (rows.length <= 1) {
+        showToast('Save at least 1 workout first before copying rows!');
+        return;
+      }
+
+      const tsvContent = rows.map((r) => r.join('\t')).join('\n');
+      const tempArea = document.createElement('textarea');
+      tempArea.value = tsvContent;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+        showToast('Rows copied! Open any Google Sheet and tap Paste.');
+      } catch (err) {
+        showToast('Could not copy rows automatically.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /**
+     * TWO-STEP RESET CHECKBOXES (Keeps previous weights & reps as reference)
+     */
+    function disarmResetButton() {
+      isResetArmed = false;
+      clearTimeout(resetConfirmTimeout);
+      const btn = document.getElementById('resetChecksBtn');
+      btn.textContent = 'Reset Checkboxes';
+      btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
+    }
+
+    function handleResetCheckboxes() {
+      const btn = document.getElementById('resetChecksBtn');
+      if (!isResetArmed) {
+        isResetArmed = true;
+        btn.textContent = 'Tap Again to Confirm';
+        btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
+        resetConfirmTimeout = setTimeout(disarmResetButton, 3500);
+        return;
+      }
+
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      plan.exercises.forEach((ex) => {
+        const exState = getExerciseState(ex);
+        for (let s = 1; s <= exState.setCount; s++) {
+          const setData = getSetData(ex, s);
+          setData.done = false;
+        }
+      });
+
+      saveState();
+      disarmResetButton();
+      renderDayContent();
+      showToast('Checkboxes cleared! Previous weights kept for reference.');
+    }
+
+    /**
+     * EXPORT / COPY WORKOUT LOG FOR WHATSAPP
+     */
+    function exportWorkoutForWhatsApp() {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      const dateStr = new Date().toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+
+      let lines = [];
+      lines.push(`🏋️ *${plan.dayName.toUpperCase()} — ${plan.title}* (${dateStr})`);
+
+      if (plan.isRestDay) {
+        lines.push(`😴 Full Rest & Recovery Day — Ready for Sunday Push A!`);
+      } else {
+        plan.exercises.forEach((ex, idx) => {
+          const exState = getExerciseState(ex);
+          let setSummaries = [];
+          let anyDone = false;
+
+          for (let s = 1; s <= exState.setCount; s++) {
+            const d = getSetData(ex, s);
+            if (d.done) anyDone = true;
+            const wText = d.weight ? `${d.weight}kg` : '-';
+            const rText = d.reps ? `${d.reps}` : d.placeholderReps;
+            const checkMark = d.done ? '✅' : '⬜';
+            setSummaries.push(`${checkMark} S${s}: ${wText} × ${rText}`);
+          }
+
+          const headerIcon = anyDone ? '💪' : '▫️';
+          lines.push(`\n${headerIcon} *${idx + 1}. ${ex.name}* (${ex.targetText})`);
+          lines.push(`   ${setSummaries.join(' | ')}`);
+        });
+      }
+
+      const textToCopy = lines.join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = textToCopy;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+        showToast('Workout log copied! Ready to paste in WhatsApp.');
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+
+      document.body.removeChild(tempArea);
+    }
+
+    /**
+     * VIEW SWITCHING (TODAY'S WORKOUT vs HISTORY & SHEETS)
+     */
+    function switchMainTab(tabName) {
+      currentTab = tabName;
+      const workoutView = document.getElementById('workoutView');
+      const analyticsView = document.getElementById('analyticsView');
+      const dayTabs = document.getElementById('dayTabs');
+      const navWorkoutBtn = document.getElementById('navWorkoutBtn');
+      const navAnalyticsBtn = document.getElementById('navAnalyticsBtn');
+
+      if (tabName === 'workout') {
+        workoutView.classList.remove('hidden');
+        analyticsView.classList.add('hidden');
+        dayTabs.classList.remove('hidden');
+
+        navWorkoutBtn.className =
+          'py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm transition active:scale-95';
+        navAnalyticsBtn.className =
+          'py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
+      } else {
+        workoutView.classList.add('hidden');
+        analyticsView.classList.remove('hidden');
+        dayTabs.classList.add('hidden');
+
+        navAnalyticsBtn.className =
+          'py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm transition active:scale-95';
+        navWorkoutBtn.className =
+          'py-2.5 px-4 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95';
+
+        renderAnalyticsDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * FINISH & SAVE WORKOUT TO HISTORY LOG
+     */
+    function finishAndSaveSession() {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      if (plan.isRestDay) {
+        showToast('Saturday is a Rest Day — nothing to log!');
+        return;
+      }
+
+      const now = new Date();
+      const isoDate = now.toISOString().split('T')[0];
+      const displayDate = now.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+
+      const loggedExercises = [];
+      let totalSetsCompleted = 0;
+      let totalVolumeKg = 0;
+
+      plan.exercises.forEach((ex) => {
+        const exState = getExerciseState(ex);
+        const setsLogged = [];
+
+        for (let s = 1; s <= exState.setCount; s++) {
+          const d = getSetData(ex, s);
+          const wNum = parseFloat(d.weight) || 0;
+          const rNum = parseInt(d.reps, 10) || 0;
+
+          if (d.done || wNum > 0 || d.reps !== '') {
+            setsLogged.push({
+              setNumber: s,
+              weight: wNum,
+              reps: d.reps || d.placeholderReps,
+              numericReps: rNum,
+              done: d.done,
+            });
+            if (d.done) {
+              totalSetsCompleted += 1;
+              totalVolumeKg += wNum * (rNum || 10);
+            }
+          }
+        }
+
+        if (setsLogged.length > 0) {
+          loggedExercises.push({
+            id: ex.id,
+            name: ex.name,
+            sets: setsLogged,
+          });
+        }
+      });
+
+      if (loggedExercises.length === 0) {
+        showToast('Enter weights or check off at least 1 set first!');
+        return;
+      }
+
+      const entry = {
+        id: Date.now().toString(),
+        isoDate,
+        displayDate,
+        dayName: plan.dayName,
+        title: plan.title,
+        totalSets: totalSetsCompleted,
+        totalVolume: Math.round(totalVolumeKg),
+        exercises: loggedExercises,
+      };
+
+      workoutHistory.unshift(entry);
+      saveHistory();
+
+      if (sheetsWebhookUrl) {
+        const rowsToPush = [];
+        entry.exercises.forEach((ex) => {
+          ex.sets.forEach((s) => {
+            rowsToPush.push([
+              entry.isoDate,
+              entry.dayName,
+              entry.title,
+              ex.name,
+              s.setNumber,
+              s.weight,
+              s.reps,
+              s.done ? 'Yes' : 'No',
+            ]);
+          });
+        });
+        pushRowsToGoogleSheets(rowsToPush, true);
+      }
+
+      plan.exercises.forEach((ex) => {
+        const exState = getExerciseState(ex);
+        for (let s = 1; s <= exState.setCount; s++) {
+          getSetData(ex, s).done = false;
+        }
+      });
+      saveState();
+      renderDayContent();
+
+      showToast(
+        sheetsWebhookUrl
+          ? 'Workout saved & synced to Google Sheets!'
+          : 'Workout saved to History! Checkboxes reset for next week.'
+      );
+      switchMainTab('analytics');
+    }
+
+    /**
+     * LIVE GOOGLE SHEETS CLOUD SYNC (#3)
+     */
+    function updateSheetsSyncUI() {
+      const input = document.getElementById('sheetsWebhookInput');
+      const pill = document.getElementById('syncStatusPill');
+      if (input) input.value = sheetsWebhookUrl;
+      if (pill) {
+        if (sheetsWebhookUrl) {
+          pill.textContent = 'Connected';
+          pill.className =
+            'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+        } else {
+          pill.textContent = 'Not Connected';
+          pill.className =
+            'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        }
+      }
+    }
+
+    function saveSheetsWebhookUrl() {
+      const input = document.getElementById('sheetsWebhookInput');
+      const val = (input.value || '').trim();
+      if (val && !val.startsWith('https://script.google.com/')) {
+        showToast('Please paste a valid https://script.google.com/... Web App URL');
+        return;
+      }
+      sheetsWebhookUrl = val;
+      localStorage.setItem(WEBHOOK_KEY, sheetsWebhookUrl);
+      updateSheetsSyncUI();
+      showToast(
+        sheetsWebhookUrl
+          ? 'Google Sheets Auto-Sync connected!'
+          : 'Google Sheets URL cleared.'
+      );
+    }
+
+    async function pushRowsToGoogleSheets(rows, isAuto = false) {
+      if (!sheetsWebhookUrl) {
+        if (!isAuto) showToast('Paste & save your Google Apps Script URL first!');
+        return;
+      }
+      if (!rows || rows.length === 0) {
+        if (!isAuto) showToast('No workout sets to sync yet!');
+        return;
+      }
+
+      try {
+        await fetch(sheetsWebhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ rows }),
+        });
+        if (!isAuto) {
+          showToast(`Synced ${rows.length} rows to your Google Sheet!`);
+        }
+      } catch (err) {
+        console.error('Google Sheets sync error:', err);
+        showToast('Offline or sync failed — data is safely saved on your phone.');
+      }
+    }
+
+    function syncAllHistoryToSheets() {
+      const allRows = buildCsvRows().slice(1);
+      pushRowsToGoogleSheets(allRows, false);
+    }
+
+    function openSheetsSetupModal() {
+      const modal = document.getElementById('sheetsSetupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSheetsSetupModal() {
+      const modal = document.getElementById('sheetsSetupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyAppsScriptSnippet() {
+      const codeText = document.getElementById('appsScriptCode').textContent;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = codeText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Apps Script copied! Paste it into Google Sheets.');
+      } catch (err) {
+        showToast('Could not copy automatically.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function openInstallModal() {
+      const modal = document.getElementById('installModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById('installModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * INITIALIZE APP ON LOAD
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      updateSheetsSyncUI();
+      renderDayTabs();
+      renderDayContent();
+
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('resetChecksBtn').addEventListener('click', handleResetCheckboxes);
+      document.getElementById('copyWhatsappBtn').addEventListener('click', exportWorkoutForWhatsApp);
+      document.getElementById('saveSessionBtn').addEventListener('click', finishAndSaveSession);
+
+      // Bottom navigation tabs
+      document.getElementById('navWorkoutBtn').addEventListener('click', () => switchMainTab('workout'));
+      document.getElementById('navAnalyticsBtn').addEventListener('click', () => switchMainTab('analytics'));
+
+      // Google Sheets live sync & export buttons
+      document.getElementById('saveWebhookBtn').addEventListener('click', saveSheetsWebhookUrl);
+      document.getElementById('syncNowBtn').addEventListener('click', syncAllHistoryToSheets);
+      document.getElementById('openSheetsSetupBtn').addEventListener('click', openSheetsSetupModal);
+      document.getElementById('closeSheetsSetupBtn').addEventListener('click', closeSheetsSetupModal);
+      document.getElementById('sheetsSetupDoneBtn').addEventListener('click', closeSheetsSetupModal);
+      document.getElementById('copyAppsScriptBtn').addEventListener('click', copyAppsScriptSnippet);
+      document.getElementById('sheetsSetupModal').addEventListener('click', (e) => {
+        if (e.target.id === 'sheetsSetupModal') {
+          closeSheetsSetupModal();
+        }
+      });
+
+      document.getElementById('downloadCsvBtn').addEventListener('click', downloadGoogleSheetsCsv);
+      document.getElementById('copySheetsRowsBtn').addEventListener('click', copyRowsForGoogleSheets);
+
+      // Machine modal controls
+      document.getElementById('closeModalBtn').addEventListener('click', closeMachineModal);
+      document.getElementById('modalGotItBtn').addEventListener('click', closeMachineModal);
+      document.getElementById('machineModal').addEventListener('click', (e) => {
+        if (e.target.id === 'machineModal') {
+          closeMachineModal();
+        }
+      });
+
+      // Install app guide modal controls
+      document.getElementById('installAppBtn').addEventListener('click', openInstallModal);
+      document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('installGotItBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('installModal').addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') {
+          closeInstallModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
