@@ -104,33 +104,6 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <!-- Install as Phone App Button -->
-          <button
-            id="installAppBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-sm transition"
-            title="How to add this app to your phone home screen"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <span class="hidden sm:inline">Phone App</span>
-            <span class="sm:hidden">App</span>
-          </button>
-
-          <!-- Export / Copy for WhatsApp Button -->
-          <button
-            id="copyWhatsappBtn"
-            type="button"
-            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-sm transition"
-            title="Copy today's workout log for WhatsApp"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-            </svg>
-            <span>WhatsApp</span>
-          </button>
-
           <!-- Light / Dark Theme Toggle -->
           <button
             id="themeToggleBtn"
@@ -195,7 +168,7 @@
           type="button"
           class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/70 dark:text-slate-300 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition active:scale-95"
         >
-          Clear ticks
+          Start over
         </button>
       </div>
 
@@ -206,7 +179,7 @@
       <!-- Completion Progress Bar -->
       <div id="progressWrapper" class="mt-3.5">
         <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-          <span class="text-slate-600 dark:text-slate-400">Session Progress</span>
+          <span class="text-slate-600 dark:text-slate-400">Sets done</span>
           <span id="progressText" class="text-emerald-600 dark:text-emerald-400">0 / 0 Sets Done (0%)</span>
         </div>
         <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
@@ -225,9 +198,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[11px] font-extrabold uppercase tracking-wider mb-1">
-            Progress Recorder & Cloud Sync
+            Save
           </span>
-          <h3 class="text-lg font-extrabold">Done with today's gym session?</h3>
+          <h3 class="text-lg font-extrabold">Finished for today?</h3>
           <p class="text-xs text-emerald-50 mt-0.5 leading-relaxed">
             Saves your sets, works out your targets for next time, and syncs to your Google Sheet.
           </p>
@@ -284,6 +257,39 @@
       <div id="bodyList" class="mt-2 divide-y divide-slate-200 dark:divide-slate-800"></div>
     </section>
 
+    <!-- Personal Records (PRs) & Strength Progression -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold">Strength Progress & Best Weights (PRs)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tracks your heaviest weight & best set across sessions</p>
+        </div>
+      </div>
+      <div id="prListContainer" class="space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Saved Workout History Log -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold">Saved Workout History</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tap any past workout to see exact sets & weights</p>
+        </div>
+      </div>
+      <div id="historyListContainer" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Sharing, backup and setup -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <button id="copyWhatsappBtn" type="button" class="px-4 py-3 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 active:scale-95 transition">Copy last workout for WhatsApp</button>
+      <button id="installAppBtn" type="button" class="px-4 py-3 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 active:scale-95 transition">Add to home screen</button>
+    </div>
+    <details class="pb-4">
+      <summary class="cursor-pointer py-3 text-sm font-bold text-slate-600 dark:text-slate-400">Google Sheets and backup</summary>
     <!-- Google Sheets / Excel Export Card -->
     <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
       <div class="flex flex-wrap items-start justify-between gap-3">
@@ -366,32 +372,7 @@
         </button>
       </div>
     </section>
-
-    <!-- Personal Records (PRs) & Strength Progression -->
-    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="text-base font-extrabold">Strength Progress & Best Weights (PRs)</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Tracks your heaviest weight & best set across sessions</p>
-        </div>
-      </div>
-      <div id="prListContainer" class="space-y-2.5">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- Saved Workout History Log -->
-    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h3 class="text-base font-extrabold">Saved Workout History</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Tap any past workout to see exact sets & weights</p>
-        </div>
-      </div>
-      <div id="historyListContainer" class="space-y-3">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
+    </details>
   </main>
 
   <!-- Coached workout: one step at a time -->
@@ -1082,8 +1063,8 @@
           {
             id: "mon-4",
             name: "Preacher Curl Machine",
-            targetText: "2 sets × 8–12 reps",
-            sets: 2,
+            targetText: "3 sets × 8–12 reps",
+            sets: 3,
             defaultReps: "8-12",
             step: 1,
             rest: 90,
@@ -1098,8 +1079,8 @@
           {
             id: "sun-5",
             name: "Seated Triceps Extension Machine",
-            targetText: "2 sets × 8–12 reps",
-            sets: 2,
+            targetText: "3 sets × 8–12 reps",
+            sets: 3,
             defaultReps: "8-12",
             step: 2.5,
             rest: 90,
@@ -1123,8 +1104,8 @@
           {
             id: "tue-4",
             name: "Seated Leg Extension (Slow)",
-            targetText: "4 sets × 8 reps",
-            sets: 4,
+            targetText: "3 sets × 8 reps",
+            sets: 3,
             defaultReps: "8",
             step: 2.5,
             rest: 120,
@@ -1312,8 +1293,8 @@
           {
             id: "thu-4",
             name: "Dumbbell Alternating Bicep Curls",
-            targetText: "2 sets × 8–12 reps",
-            sets: 2,
+            targetText: "3 sets × 8–12 reps",
+            sets: 3,
             defaultReps: "8-12",
             step: 1,
             rest: 90,
@@ -1328,8 +1309,8 @@
           {
             id: "wed-6",
             name: "High Cable Triceps Pushdowns",
-            targetText: "2 sets × 8–12 reps",
-            sets: 2,
+            targetText: "3 sets × 8–12 reps",
+            sets: 3,
             defaultReps: "8-12",
             step: 2.5,
             rest: 90,
@@ -1353,8 +1334,8 @@
           {
             id: "lb-ext",
             name: "Seated Leg Extension (Slow)",
-            targetText: "4 sets × 8 reps",
-            sets: 4,
+            targetText: "3 sets × 8 reps",
+            sets: 3,
             defaultReps: "8",
             step: 2.5,
             rest: 120,
@@ -1455,6 +1436,7 @@
     let workoutHistory = loadHistory();
     let bodyLog = loadBodyLog();
     migrateToFourDay();
+    clearOldLeftovers();
     let sheetsWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
     let selectedDayIndex = getStartingWorkoutIndex();
     let currentTab = 'workout'; // 'workout' | 'analytics'
@@ -1497,12 +1479,38 @@
       }
     }
 
+    /** The plan alone decides the number of sets. */
     function getExerciseState(ex) {
       const st = appState[ex.id] || (appState[ex.id] = { sets: {} });
       st.sets = st.sets || {};
-      const started = Object.values(st.sets).some((d) => d.done || d.reps);
-      if (!st.setCount || (!started && !st.setsEdited)) st.setCount = getCoachPlan(ex).sets;
+      st.setCount = getCoachPlan(ex).sets;
       return st;
+    }
+
+    /** One time: remove ticks, reps and extra sets left over from the 6-day app. Weights without a record are kept. */
+    function clearOldLeftovers() {
+      try {
+        if (localStorage.getItem('gymCoach_leftovers_cleared')) return;
+        localStorage.setItem('gymCoach_backup_leftovers', JSON.stringify(appState));
+        WORKOUT_PLAN.forEach((day) =>
+          day.exercises.forEach((ex) => {
+            const st = appState[ex.id];
+            if (!st) return;
+            const rows = Object.values(st.sets || {});
+            const first = (st.sets || {})[1] || {};
+            const weight = first.touched ? first.weight : Math.max(0, ...rows.map((d) => parseFloat(d.weight) || 0)) || '';
+            const sets = {};
+            if (!getLastSets(ex) && weight) {
+              for (let i = 1; i <= ex.sets; i++) sets[i] = { done: false, weight: String(weight), reps: '', touched: true };
+            }
+            appState[ex.id] = { sets };
+          })
+        );
+        localStorage.setItem('gymCoach_leftovers_cleared', '1');
+        saveState();
+      } catch (e) {
+        console.error('Clean-up skipped:', e);
+      }
     }
 
     /** First run of the 4-day version: keep a copy of the old data, then clear last week's typed reps. */
@@ -1626,49 +1634,6 @@
         })
       );
       return Math.round(total);
-    }
-
-    /**
-     * ADD / REMOVE FLEXIBLE SETS PER EXERCISE
-     */
-    function addSetToExercise(exerciseId) {
-      const ex = findExerciseById(exerciseId);
-      if (!ex) return;
-      const exState = getExerciseState(ex);
-      if (exState.setCount >= 8) {
-        showToast('Maximum 8 sets per exercise reached');
-        return;
-      }
-      const prevSet = getSetData(ex, exState.setCount);
-      exState.setsEdited = true;
-      exState.setCount += 1;
-      exState.sets[exState.setCount] = {
-        done: false,
-        weight: prevSet.weight || '',
-        reps: '',
-        placeholderReps: ex.defaultReps || '',
-      };
-      const newSet = exState.sets[exState.setCount];
-      saveState();
-      renderDayContent();
-      const copiedNote = newSet.weight ? ` (${newSet.weight}kg copied)` : '';
-      showToast(`Added Set ${exState.setCount}${copiedNote}`);
-    }
-
-    function removeSetFromExercise(exerciseId) {
-      const ex = findExerciseById(exerciseId);
-      if (!ex) return;
-      const exState = getExerciseState(ex);
-      if (exState.setCount <= 1) {
-        showToast('At least 1 set is required');
-        return;
-      }
-      exState.setsEdited = true;
-      delete exState.sets[exState.setCount];
-      exState.setCount -= 1;
-      saveState();
-      renderDayContent();
-      showToast(`Removed extra set (${exState.setCount} sets left)`);
     }
 
     function findExerciseById(exerciseId) {
@@ -1928,6 +1893,8 @@
     /**
      * RENDER SELECTED DAY WORKOUT & CARDS
      */
+    const openCards = new Set();
+
     function renderDayContent() {
       const plan = WORKOUT_PLAN[selectedDayIndex];
 
@@ -2033,128 +2000,49 @@
 
           const allSetsDone = completedInCard === activeSetCount;
           const coachPlan = getCoachPlan(ex);
-          const levelUpBannerHtml = `
-              <div class="mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700">
-                <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-100">${activeSetCount} sets · ${weightText(ex, coachPlan.weight)} · ${coachPlan.reps.slice(0, coachPlan.sets).join(', ')} reps</div>
-                <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-0.5">${coachPlan.why}</div>
-              </div>
-            `;
+          const firstRow = getSetData(ex, 1);
+          const reps = coachPlan.reps.slice(0, coachPlan.sets);
+          const repsText = reps.every((n) => n === reps[0]) ? `${reps[0]} reps each` : `${reps.join(', ')} reps`;
+          const warmed = getCoachMeta().warmed.includes(ex.id);
           const noteText = ex.perSide
             ? `Type the plates on one side. Total with a ${BAR_KG} kg bar: <strong data-total="${ex.id}">${barTotalText(ex)}</strong>`
             : ex.note || '';
-          const noteHtml = noteText
-            ? `<p class="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">${noteText}</p>`
-            : '';
+          const smallBtn = 'px-3 py-3 rounded-xl text-sm font-extrabold active:scale-95 transition';
 
           return `
-            <article class="animate-card rounded-2xl bg-white dark:bg-slate-900 border ${allSetsDone ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} p-4 shadow-sm transition-colors">
-              <!-- Exercise Title, See Machine Button & Set Counter -->
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 flex-1 min-w-[200px]">
-                  <span class="flex-shrink-0 w-7 h-7 rounded-lg bg-slate-900 dark:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center mt-0.5">
-                    ${idx + 1}
-                  </span>
-                  <div class="flex-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <h3 class="text-base sm:text-lg font-extrabold leading-snug text-slate-900 dark:text-white">
-                        ${ex.name}
-                      </h3>
-                      <!-- Prominent "See Machine" Visual Guide Button -->
-                      <button
-                        type="button"
-                        onclick="openMachineModal('${ex.id}')"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-sm transition"
-                      >
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        </svg>
-                        <span>Full Guide</span>
-                      </button>
-                    </div>
-
-                    <div class="flex items-center gap-2 mt-1.5">
-                      <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300">
-                        Target: ${ex.targetText}
-                      </span>
-                      <span class="text-xs font-extrabold px-2 py-0.5 rounded-md ${allSetsDone ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}">
-                        ${completedInCard}/${activeSetCount} Done
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Inline Visual Machine Picture Preview (Tap to enlarge) -->
-              <button
-                type="button"
-                onclick="openMachineModal('${ex.id}')"
-                aria-label="Enlarge machine diagram for ${escapeHtml(ex.name)}"
-                class="mt-3 w-full rounded-2xl bg-slate-950 border border-slate-800 hover:border-indigo-500/70 p-2.5 flex items-center gap-3 text-left transition group active:scale-[0.99]"
-              >
-                <div class="w-28 sm:w-32 h-20 flex-shrink-0 rounded-xl bg-slate-900/90 border border-slate-800 p-1.5 flex items-center justify-center overflow-hidden">
-                  ${MACHINE_SVGS[ex.machineGuide.svgKey] || ''}
-                </div>
+            <article class="rounded-2xl bg-white dark:bg-slate-900 border ${allSetsDone ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} p-4 shadow-sm">
+              <div class="flex items-start gap-3">
+                <button
+                  type="button"
+                  onclick="openMachineModal('${ex.id}')"
+                  aria-label="How to do ${escapeHtml(ex.name)}"
+                  class="w-24 flex-shrink-0 rounded-xl bg-slate-950 border border-slate-800 p-1.5 text-center active:scale-95 transition"
+                >
+                  <span class="block h-14">${MACHINE_SVGS[ex.machineGuide.svgKey] || ''}</span>
+                  <span class="block mt-1 text-xs font-bold text-slate-200">How to</span>
+                </button>
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between gap-1">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
-                      Machine Visual
-                    </span>
-                    <span class="text-[10px] font-bold text-indigo-300 group-hover:underline">
-                      Tap to enlarge ↗
-                    </span>
-                  </div>
-                  <div class="text-xs font-extrabold text-white truncate mt-0.5">
-                    ${escapeHtml(ex.machineGuide.caption)}
-                  </div>
-                  <p class="text-[11px] text-slate-400 line-clamp-2 mt-0.5 leading-snug">
-                    ${escapeHtml(ex.machineGuide.spotText)}
-                  </p>
-                </div>
-              </button>
-
-              ${levelUpBannerHtml}
-
-              <!-- Form Cue Callout -->
-              <div class="mt-3 p-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-900/60 flex items-start gap-2">
-                <span class="text-amber-600 dark:text-amber-400 font-extrabold text-xs uppercase tracking-wider mt-0.5 flex-shrink-0">
-                  Cue:
-                </span>
-                <p class="text-xs sm:text-[13px] font-medium text-amber-950 dark:text-amber-200 leading-relaxed">
-                  ${ex.cue}
-                </p>
-              </div>
-
-              ${noteHtml}
-
-              <!-- Set Checkboxes & Inputs -->
-              <div class="mt-3 space-y-2">
-                ${setsRowsHtml}
-              </div>
-
-              <!-- Flexible Set Controls (+ Add Set / - Remove Set) -->
-              <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Rest ${formatClock(ex.rest)} between sets
-                </span>
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="removeSetFromExercise('${ex.id}')"
-                    aria-label="Remove one set"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 active:scale-95 transition"
-                  >
-                    − Set
-                  </button>
-                  <button
-                    type="button"
-                    onclick="addSetToExercise('${ex.id}')"
-                    class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/80 dark:hover:bg-emerald-900 text-emerald-800 dark:text-emerald-300 border border-emerald-300/70 dark:border-emerald-800 active:scale-95 transition"
-                  >
-                    + Add Set
-                  </button>
+                  <h3 class="text-base font-extrabold leading-snug text-slate-900 dark:text-white">${idx + 1}. ${ex.name}</h3>
+                  <div class="mt-1 text-sm font-extrabold text-emerald-700 dark:text-emerald-300">${coachPlan.sets} sets, ${repsText}</div>
+                  <div class="text-sm font-bold text-slate-700 dark:text-slate-300">${weightText(ex, firstRow.weight)}</div>
                 </div>
               </div>
+              <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">${coachPlan.why}</p>
+
+              ${allSetsDone
+                ? '<div class="mt-3 px-3 py-3 rounded-xl text-sm font-extrabold text-center bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Finished</div>'
+                : `<div class="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onclick="startExercise('${ex.id}', true)" class="${smallBtn} ${warmed ? 'bg-slate-200 dark:bg-slate-800 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500 text-slate-950'}">${warmed ? 'Warmed up' : 'Warm up'}</button>
+                <button type="button" onclick="startExercise('${ex.id}', false)" class="${smallBtn} bg-emerald-600 text-white">${completedInCard ? `Set ${completedInCard + 1} of ${activeSetCount}` : 'Start sets'}</button>
+              </div>`}
+
+              <details class="mt-3" ${openCards.has(ex.id) ? 'open' : ''} ontoggle="openCards[this.open ? 'add' : 'delete']('${ex.id}')">
+                <summary class="cursor-pointer py-1 text-xs font-bold text-slate-600 dark:text-slate-400">Type sets myself (${completedInCard} of ${activeSetCount} done)</summary>
+                ${noteText ? `<p class="mt-2 text-xs font-semibold text-slate-600 dark:text-slate-300">${noteText}</p>` : ''}
+                <div class="mt-2 space-y-2">
+                  ${setsRowsHtml}
+                </div>
+              </details>
             </article>
           `;
         })
@@ -2319,7 +2207,7 @@
       });
 
       const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
-      document.getElementById('progressText').textContent = `${doneSets} / ${totalSets} Sets Done (${pct}%)`;
+      document.getElementById('progressText').textContent = `${doneSets} / ${totalSets} sets (${pct}%)`;
       document.getElementById('progressBar').style.width = `${pct}%`;
     }
 
@@ -2477,8 +2365,36 @@
         `${isEasyWeek() ? 'Easy week. ' : ''}${plan.exercises.length} exercises, ${sets} sets, about ${workoutMinutes(plan)} minutes. The app tells you what to do at each step.`;
     }
 
+    /** Big lifts always get a warm-up. The others have one on their own button. */
     function needsWarmup(ex) {
       return ex.rest >= 120 && !ex.bodyweight;
+    }
+
+    function warmupLines(ex, w) {
+      const half = roundToStep(ex, w * 0.5);
+      if (ex.bodyweight) return ['8 slow, easy reps with body weight only'];
+      if (ex.perSide) return ['10 reps with the empty bar', w ? `5 reps with ${half} kg per side` : '5 reps with a light weight'];
+      if (needsWarmup(ex)) {
+        return w
+          ? [`10 reps with ${half} kg`, `5 reps with ${roundToStep(ex, w * 0.75)} kg`]
+          : ['10 reps with a very light weight', '5 reps with a little more'];
+      }
+      return [w ? `12 easy reps with ${half} kg` : '12 easy reps with a very light weight'];
+    }
+
+    /** Open one exercise from the list, with or without its warm-up. */
+    function startExercise(id, warmup) {
+      const meta = getCoachMeta();
+      meta.skipped = meta.skipped.filter((x) => x !== id);
+      meta.later = meta.later.filter((x) => x !== id);
+      meta.now = id;
+      meta.warmed = meta.warmed.filter((x) => x !== id);
+      if (!warmup) meta.warmed.push(id);
+      meta.warmNow = warmup ? id : '';
+      coach.feedback = '';
+      stopRestTimer();
+      saveState();
+      openCoach();
     }
 
     async function keepScreenOn() {
@@ -2515,7 +2431,9 @@
     function getCoachStep() {
       const { skipped, later } = getCoachMeta();
       const list = WORKOUT_PLAN[selectedDayIndex].exercises.filter((ex) => !skipped.includes(ex.id));
+      const now = getCoachMeta().now;
       const order = [
+        ...list.filter((ex) => ex.id === now),
         ...list.filter((ex) => !later.includes(ex.id)),
         ...later.map((id) => list.find((ex) => ex.id === id)).filter(Boolean),
       ];
@@ -2541,7 +2459,7 @@
       document.getElementById('coachBody').innerHTML = `
         <div class="flex items-center justify-between gap-3">
           <div class="text-sm font-bold text-slate-600 dark:text-slate-400">${plan.tabLabel} · ${done} of ${total} sets done</div>
-          <button type="button" onclick="closeCoach()" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">See list</button>
+          <button type="button" onclick="closeCoach()" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">All exercises</button>
         </div>
         <div class="mt-3 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${total ? (done / total) * 100 : 0}%"></div></div>
         <div class="flex-1 flex flex-col justify-center py-5">${inner}</div>
@@ -2618,17 +2536,11 @@
       const picture = `<div class="mx-auto w-full max-w-[260px] h-36 rounded-2xl bg-slate-900 border border-slate-800 p-2">${MACHINE_SVGS[ex.machineGuide.svgKey] || ''}</div>`;
       const w = parseFloat(d.weight) || 0;
 
-      if (setIdx === 1 && needsWarmup(ex) && !meta.warmed.includes(ex.id)) {
-        const half = roundToStep(ex, w * 0.5);
-        const most = roundToStep(ex, w * 0.75);
-        const lines = ex.perSide
-          ? ['10 reps with the empty bar', w ? `5 reps with ${half} kg per side` : '5 reps with a light weight']
-          : w
-            ? [`10 reps with ${half} kg`, `5 reps with ${most} kg`]
-            : ['10 reps with a very light weight', '5 reps with a little more'];
+      if (meta.warmNow === ex.id || (setIdx === 1 && needsWarmup(ex) && !meta.warmed.includes(ex.id))) {
+        const lines = warmupLines(ex, w);
         coachFrame(
           `${picture}<h2 class="${big} mt-5">Warm up: ${ex.name}</h2>
-           <p class="${text}">1. ${lines[0]}<br />2. ${lines[1]}</p>
+           <p class="${text}">${lines.map((t, i) => (lines.length > 1 ? `${i + 1}. ${t}` : t)).join('<br />')}</p>
            <p class="${text}">These should feel easy. They are not counted.</p>`,
           `<button type="button" class="${BTN_MAIN}" onclick="coachWarmed('${ex.id}')">Warm-up done</button>${coachSideButtons(ex)}`
         );
@@ -2650,7 +2562,8 @@
          ${stepperHtml('weight', ex.perSide ? 'Weight on one side (kg)' : ex.bodyweight ? 'Extra weight (kg)' : 'Weight (kg)', w)}
          ${ex.perSide ? '<p id="coachTotal" class="mt-1.5 text-sm font-semibold text-center text-slate-600 dark:text-slate-400"></p>' : ''}
          ${stepperHtml('reps', 'After the set: how many reps did you do?', target)}`,
-        `<button type="button" class="${BTN_MAIN}" onclick="coachSetDone()">Set done</button>${coachSideButtons(ex)}
+        `<button type="button" class="${BTN_MAIN}" onclick="coachSetDone()">Set done</button>
+         ${setIdx === 1 && !meta.warmed.includes(ex.id) ? `<div class="flex"><button type="button" class="${BTN_SIDE}" onclick="coachWarmFirst('${ex.id}')">Warm up first</button></div>` : ''}${coachSideButtons(ex)}
          <p class="text-xs text-center text-slate-600 dark:text-slate-400">If your gym doesn't have this weight, use the nearest one and change the number. Sharp pain? Stop and skip.</p>`
       );
       coachTotal();
@@ -2671,7 +2584,15 @@
     }
 
     function coachWarmed(id) {
-      getCoachMeta().warmed.push(id);
+      const meta = getCoachMeta();
+      meta.warmNow = '';
+      if (!meta.warmed.includes(id)) meta.warmed.push(id);
+      saveState();
+      renderCoach();
+    }
+
+    function coachWarmFirst(id) {
+      getCoachMeta().warmNow = id;
       saveState();
       renderCoach();
     }
@@ -2679,6 +2600,8 @@
     function coachMove(list, id) {
       const meta = getCoachMeta();
       meta.later = meta.later.filter((x) => x !== id);
+      if (meta.now === id) meta.now = '';
+      if (meta.warmNow === id) meta.warmNow = '';
       meta[list].push(id);
       saveState();
       renderCoach();
@@ -2883,7 +2806,7 @@
       isResetArmed = false;
       clearTimeout(resetConfirmTimeout);
       const btn = document.getElementById('resetChecksBtn');
-      btn.textContent = 'Clear ticks';
+      btn.textContent = 'Start over';
       btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
     }
 
@@ -2891,79 +2814,51 @@
       const btn = document.getElementById('resetChecksBtn');
       if (!isResetArmed) {
         isResetArmed = true;
-        btn.textContent = 'Tap Again to Confirm';
+        btn.textContent = 'Tap again to erase';
         btn.classList.add('bg-rose-600', 'text-white', 'border-rose-600');
         resetConfirmTimeout = setTimeout(disarmResetButton, 3500);
         return;
       }
 
-      const plan = WORKOUT_PLAN[selectedDayIndex];
-      plan.exercises.forEach((ex) => {
-        const exState = getExerciseState(ex);
-        for (let s = 1; s <= exState.setCount; s++) {
-          const setData = getSetData(ex, s);
-          setData.done = false;
-        }
+      WORKOUT_PLAN[selectedDayIndex].exercises.forEach((ex) => {
+        Object.values(getExerciseState(ex).sets).forEach((d) => {
+          d.done = false;
+          d.reps = '';
+        });
       });
-
+      delete appState.coachMeta;
+      stopRestTimer();
       saveState();
       disarmResetButton();
       renderDayContent();
-      showToast('Boxes cleared. Your numbers are kept.');
+      showToast('This workout starts from zero again');
     }
 
     /**
      * EXPORT / COPY WORKOUT LOG FOR WHATSAPP
      */
     function exportWorkoutForWhatsApp() {
-      const plan = WORKOUT_PLAN[selectedDayIndex];
-      const dateStr = new Date().toLocaleDateString('en-GB', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
+      const last = workoutHistory[0];
+      if (!last) return showToast('Save a workout first');
+      const lines = [`*${last.title}* (${last.displayDate})`];
+      last.exercises.forEach((ex, i) => {
+        const sets = ex.sets.filter((x) => x.done).map((x) => `${x.weight ? `${x.weight} ${unitFor(ex)} × ` : ''}${x.reps}`);
+        lines.push(`${i + 1}. ${ex.name}: ${sets.join(', ')}`);
       });
 
-      let lines = [];
-      lines.push(`🏋️ *${plan.title}* (${dateStr})`);
-
-      {
-        plan.exercises.forEach((ex, idx) => {
-          const exState = getExerciseState(ex);
-          let setSummaries = [];
-          let anyDone = false;
-
-          for (let s = 1; s <= exState.setCount; s++) {
-            const d = getSetData(ex, s);
-            if (d.done) anyDone = true;
-            const wText = d.weight ? `${d.weight}${ex.perSide ? 'kg/side' : 'kg'}` : '-';
-            const rText = d.reps ? `${d.reps}` : d.placeholderReps;
-            const checkMark = d.done ? '✅' : '⬜';
-            setSummaries.push(`${checkMark} S${s}: ${wText} × ${rText}`);
-          }
-
-          const headerIcon = anyDone ? '💪' : '▫️';
-          lines.push(`\n${headerIcon} *${idx + 1}. ${ex.name}* (${ex.targetText})`);
-          lines.push(`   ${setSummaries.join(' | ')}`);
-        });
-      }
-
-      const textToCopy = lines.join('\n');
-
       const tempArea = document.createElement('textarea');
-      tempArea.value = textToCopy;
+      tempArea.value = lines.join('\n');
       tempArea.style.position = 'fixed';
       tempArea.style.left = '-9999px';
       document.body.appendChild(tempArea);
       tempArea.select();
       tempArea.setSelectionRange(0, 99999);
-
       try {
         document.execCommand('copy');
-        showToast('Workout log copied! Ready to paste in WhatsApp.');
+        showToast('Copied. Paste it in WhatsApp.');
       } catch (err) {
         showToast('Could not copy automatically.');
       }
-
       document.body.removeChild(tempArea);
     }
 
