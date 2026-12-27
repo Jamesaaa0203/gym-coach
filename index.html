@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="6D Gym App" />
+  <meta name="apple-mobile-web-app-title" content="Gym Coach" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>6-Day Gym Workout Tracker</title>
+  <title>4-Day Gym Coach</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Inter Font -->
@@ -94,12 +94,12 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-extrabold text-sm shadow-sm flex-shrink-0">
-              6D
+              4D
             </span>
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Gym Coach</h1>
           </div>
           <p id="todayIndicator" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium truncate">
-            Loading today's schedule...
+            Loading your next workout...
           </p>
         </div>
 
@@ -152,7 +152,7 @@
       </div>
 
       <!-- Horizontal Scrollable Day Selector Tabs (Hidden in Analytics view) -->
-      <nav id="dayTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Workout Days">
+      <nav id="dayTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Workouts">
         <!-- Populated dynamically by JS -->
       </nav>
     </div>
@@ -180,7 +180,7 @@
               SUNDAY
             </span>
             <span id="todayPill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-              TODAY
+              NEXT
             </span>
           </div>
           <h2 id="dayTitle" class="text-xl font-extrabold mt-1.5">Push A — Chest Focus</h2>
@@ -195,15 +195,13 @@
           type="button"
           class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/70 dark:text-slate-300 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition active:scale-95"
         >
-          Reset Checkboxes
+          Clear ticks
         </button>
       </div>
 
-      <!-- Set Volume Tip Banner -->
-      <div id="volumeTipBanner" class="mt-3 p-2.5 rounded-xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-900/60 text-xs text-sky-950 dark:text-sky-200 flex items-start gap-2">
-        <span class="font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex-shrink-0">Smart Cascade:</span>
-        <span>Editing weight or reps on <strong>any set</strong> automatically fills all sets below it (and new sets added with <strong>+ Add Set</strong>) while keeping earlier sets untouched!</span>
-      </div>
+      <!-- Coached workout -->
+      <button id="startCoachBtn" type="button" class="mt-3 w-full px-4 py-3.5 rounded-xl text-base font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95 transition">Start workout</button>
+      <p id="coachPlanText" class="mt-2 text-xs text-slate-600 dark:text-slate-400"></p>
 
       <!-- Completion Progress Bar -->
       <div id="progressWrapper" class="mt-3.5">
@@ -231,7 +229,7 @@
           </span>
           <h3 class="text-lg font-extrabold">Done with today's gym session?</h3>
           <p class="text-xs text-emerald-50 mt-0.5 leading-relaxed">
-            Saves your weights & sets to History, checks if you unlocked a <strong>+2.5kg Level-Up</strong> for next week, and syncs to your Google Sheet.
+            Saves your sets, works out your targets for next time, and syncs to your Google Sheet.
           </p>
         </div>
         <button
@@ -267,6 +265,23 @@
         <div id="statTotalVolume" class="text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">0 kg</div>
         <span class="text-[11px] text-slate-500 dark:text-slate-400">Weight × Reps</span>
       </div>
+    </section>
+
+    <!-- Body Weight & Waist -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+      <h3 class="text-base font-extrabold">Body Weight & Waist</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Once a week, in the morning before eating. Saving again on the same day replaces that day's numbers.</p>
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">Weight (kg)
+          <input id="bodyWeightInput" type="number" inputmode="decimal" step="any" placeholder="81" class="mt-1 w-full px-3 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 select-text" />
+        </label>
+        <label class="text-[11px] font-bold text-slate-600 dark:text-slate-400">Waist (cm)
+          <input id="bodyWaistInput" type="number" inputmode="decimal" step="any" placeholder="At navel" class="mt-1 w-full px-3 py-2.5 rounded-xl text-sm font-bold bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 select-text" />
+        </label>
+        <button id="saveBodyBtn" type="button" class="self-end px-3 py-2.5 rounded-xl text-sm font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition">Save</button>
+      </div>
+      <p id="bodyStatus" class="mt-3 text-xs font-semibold text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+      <div id="bodyList" class="mt-2 divide-y divide-slate-200 dark:divide-slate-800"></div>
     </section>
 
     <!-- Google Sheets / Excel Export Card -->
@@ -379,6 +394,25 @@
     </section>
   </main>
 
+  <!-- Coached workout: one step at a time -->
+  <div id="coachView" class="hidden fixed inset-0 z-40 bg-slate-100 dark:bg-slate-950 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Coached workout">
+    <div id="coachBody" class="max-w-md mx-auto min-h-full px-5 pt-5 pb-8 flex flex-col"></div>
+  </div>
+
+  <!-- Rest Timer (starts when a set is ticked) -->
+  <div id="restTimer" class="hidden fixed bottom-[76px] inset-x-0 z-30 px-4" role="timer" aria-label="Rest timer">
+    <div class="max-w-2xl mx-auto rounded-2xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 shadow-xl px-4 py-2.5 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-bold text-slate-300">Rest</div>
+        <div id="restTimerText" class="text-xl font-extrabold tabular-nums leading-tight">0:00</div>
+      </div>
+      <div class="flex gap-2">
+        <button id="restAddBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-700 active:scale-95 transition">+30 s</button>
+        <button id="restSkipBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 active:scale-95 transition">Skip</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Fixed Bottom Navigation Bar (App Feel) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg">
     <div class="max-w-2xl mx-auto px-4 py-2.5 grid grid-cols-2 gap-2.5">
@@ -390,7 +424,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
-        <span>Today's Workout</span>
+        <span>Workout</span>
       </button>
 
       <button
@@ -401,7 +435,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span>History & Sheets</span>
+        <span>Progress</span>
       </button>
     </div>
   </nav>
@@ -527,9 +561,9 @@
         </div>
 
         <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/70">
-          <div class="font-extrabold text-amber-800 dark:text-amber-300 mb-1">3. Automatic Level-Up & Google Sheets</div>
+          <div class="font-extrabold text-amber-800 dark:text-amber-300 mb-1">3. Your Targets & Google Sheets</div>
           <p class="text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
-            At the end of every session, tap <strong>"Finish & Save Workout"</strong>. When you hit your top rep target across all sets, the app automatically highlights a <strong>+2.5kg Level-Up</strong> button next week and syncs your rows to Google Sheets!
+            At the end of every session, tap <strong>"Finish & Save Workout"</strong>. The app then sets your weights and reps for next time, and syncs your rows to Google Sheets.
           </p>
         </div>
       </div>
@@ -627,7 +661,7 @@
      */
     (function setupPwaMetadata() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="256" y="310" font-family="sans-serif" font-weight="900" font-size="210" fill="#ffffff" text-anchor="middle">6D</text></svg>`;
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#059669"/><text x="256" y="310" font-family="sans-serif" font-weight="900" font-size="210" fill="#ffffff" text-anchor="middle">4D</text></svg>`;
         const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
 
         const appleIcon = document.createElement('link');
@@ -636,8 +670,8 @@
         document.head.appendChild(appleIcon);
 
         const manifestObj = {
-          name: '6-Day Gym Workout Coach',
-          short_name: '6D Gym App',
+          name: '4-Day Gym Coach',
+          short_name: 'Gym Coach',
           start_url: '.',
           display: 'standalone',
           background_color: '#0f172a',
@@ -817,7 +851,23 @@
         </svg>`,
       legPressHigh: `
         <svg viewBox="0 0 260 150" class="w-full h-full">
-          <text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">HANGING / CAPTAIN'S CHAIR LEG RAISES</text>
+          <line x1="80" y1="122" x2="205" y2="28" stroke="#64748b" stroke-width="6" stroke-linecap="round"/><line x1="165" y1="18" x2="212" y2="72" stroke="#94a3b8" stroke-width="10" stroke-linecap="round"/><line x1="42" y1="66" x2="72" y2="112" stroke="#475569" stroke-width="13" stroke-linecap="round"/><path d="M 78 106 L 122 62 L 172 34" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="174" cy="32" r="7" fill="#10b981"/><text x="60" y="30" fill="#10b981" font-size="11" font-weight="bold">FEET HIGH</text><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">45° LEG PRESS (FEET HIGH)</text>
+        </svg>`,
+      legExtension: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="78" y="30" width="12" height="58" rx="4" fill="#475569"/><rect x="78" y="80" width="62" height="12" rx="4" fill="#475569"/><rect x="100" y="92" width="10" height="34" fill="#64748b"/><line x1="138" y1="76" x2="196" y2="70" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/><circle cx="192" cy="58" r="8" fill="#10b981"/><path d="M 154 118 Q 186 112 196 86" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="198,78 190,88 202,89" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">LEG EXTENSION (LIFT SLOWLY)</text>
+        </svg>`,
+      hipAbductor: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="112" y="20" width="36" height="58" rx="6" fill="#475569"/><rect x="104" y="78" width="52" height="14" rx="5" fill="#475569"/><line x1="118" y1="88" x2="76" y2="112" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><line x1="142" y1="88" x2="184" y2="112" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><rect x="62" y="94" width="9" height="28" rx="4" fill="#10b981"/><rect x="189" y="94" width="9" height="28" rx="4" fill="#10b981"/><path d="M 54 108 L 34 108 M 206 108 L 226 108" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="27,108 36,103 36,113" fill="#fbbf24"/><polygon points="233,108 224,103 224,113" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">HIP ABDUCTOR (PUSH KNEES OUT)</text>
+        </svg>`,
+      hangingLegRaise: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <rect x="78" y="16" width="12" height="112" rx="4" fill="#64748b"/><rect x="90" y="24" width="9" height="56" rx="4" fill="#475569"/><rect x="92" y="54" width="52" height="8" rx="4" fill="#10b981"/><circle cx="112" cy="18" r="9" fill="#e2e8f0"/><line x1="112" y1="32" x2="112" y2="80" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/><path d="M 114 82 L 158 78 L 162 112" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M 184 108 L 184 76" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="184,68 179,78 189,78" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">CAPTAIN'S CHAIR LEG RAISES</text>
+        </svg>`,
+      backExtension: `
+        <svg viewBox="0 0 260 150" class="w-full h-full">
+          <line x1="70" y1="126" x2="190" y2="126" stroke="#64748b" stroke-width="6" stroke-linecap="round"/><line x1="112" y1="126" x2="132" y2="82" stroke="#64748b" stroke-width="7"/><rect x="116" y="72" width="34" height="13" rx="5" fill="#10b981" transform="rotate(-38 133 78)"/><line x1="78" y1="112" x2="134" y2="68" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><line x1="134" y1="68" x2="178" y2="34" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/><circle cx="191" cy="24" r="9" fill="#e2e8f0"/><circle cx="74" cy="104" r="7" fill="#fbbf24"/><path d="M 192 84 Q 208 66 206 46" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="205,38 200,48 211,48" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">BACK EXTENSION (STOP WHEN STRAIGHT)</text>
         </svg>`,
       hackSquat: `
         <svg viewBox="0 0 260 150" class="w-full h-full">
@@ -936,548 +986,456 @@
     };
 
     /**
-     * 6-DAY GYM WORKOUT DATA
+     * 4-WORKOUT ROTATION (Upper A, Lower A, Upper B, Lower B)
+     * step = kg added at a level-up, rest = seconds, perSide = weight typed is one side of the bar
      * Exact exercises, sets, reps, form cues, and "See Machine" visual guides.
      */
     const WORKOUT_PLAN = [
       {
         dayIndex: 0,
-        shortDay: 'Sun',
-        tabLabel: 'Sun (Push A)',
-        dayName: 'Sunday',
-        title: 'Push A — Chest, Side Delts & Triceps',
-        subtitle: 'Heavy Chest + Side Delts + Triceps (No overlapping fatigue)',
-        isRestDay: false,
+        key: "upperA",
+        tabLabel: "Upper A",
+        title: "Upper A — Flat Bench & Back Width",
+        subtitle: "Chest, back, shoulders and arms",
         exercises: [
           {
-            id: 'sun-1',
-            name: 'Flat Barbell Bench Press',
-            targetText: '3 sets × 8–10 reps',
+            id: "sun-1",
+            name: "Flat Barbell Bench Press",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '8-10',
-            cue: 'Main chest builder. Plant feet flat, pinch shoulder blades back on the bench, lower bar to mid-chest.',
+            defaultReps: "8-12",
+            step: 1.25,
+            rest: 150,
+            perSide: true,
+            cue: "Main chest builder. Plant feet flat, pinch shoulder blades back on the bench, lower bar to mid-chest.",
             machineGuide: {
-              svgKey: 'flatBench',
-              caption: 'Flat Bench Station + Barbell',
-              spotText: 'The completely flat padded bench inside the barbell rack (the first bench in the chest photo you shared).',
-              safetyCue: 'Pinch your shoulder blades together before lifting the bar out so your chest does the work instead of your front shoulders.',
-            },
+              svgKey: "flatBench",
+              caption: "Flat Bench Station + Barbell",
+              spotText: "The completely flat padded bench inside the barbell rack (the first bench in the chest photo you shared).",
+              safetyCue: "Pinch your shoulder blades together before lifting the bar out so your chest does the work instead of your front shoulders."
+            }
           },
           {
-            id: 'sun-2',
-            name: 'Incline Bench Press (30° DB/BB)',
-            targetText: '3 sets × 10–12 reps',
+            id: "mon-1",
+            name: "Wide-Grip Cable Lat Pulldown",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Set adjustable bench 2 notches up (~30°) with dumbbells, or use the fixed incline barbell station.',
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 150,
+            cue: "Wide overhand grip on the angled ends, drive elbows down to ribs! Avoid grabbing the inner flat bar underhand.",
             machineGuide: {
-              svgKey: 'inclineBench',
-              caption: '30° Adjustable Bench with Dumbbells or Incline Rack',
-              spotText: 'Either the fixed angled barbell bench station or a free-weight adjustable bench lifted up 2 notches (~30 degrees) in front of the dumbbell rack.',
-              safetyCue: 'Do not set the bench too steep (45°+), or your shoulders will take over instead of your upper chest.',
-            },
+              svgKey: "latPulldown",
+              caption: "Cable Lat Pulldown Station (Wide Overhand Grip)",
+              spotText: "The overhead cable station with thigh roller pads and a long bar hanging from the top pulley.",
+              safetyCue: "Grab the wide angled ends with palms facing AWAY from you, drop shoulders down first, and pull to your upper collarbone to stop the shoulder blade \"tak\" sound."
+            }
           },
           {
-            id: 'sun-3',
-            name: 'Pec Deck Fly Machine',
-            targetText: '3 sets × 12–15 reps',
+            id: "mon-2",
+            name: "Seated Cable Row (V-Bar)",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '12-15',
-            cue: 'Squeeze handles together in front of your chest, then control the stretch back slowly.',
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 150,
+            cue: "Keep chest tall, neutral V-bar grip, pull handle into your lower stomach and squeeze mid-back.",
             machineGuide: {
-              svgKey: 'pecDeck',
-              caption: 'Seated Pec Deck Fly Machine',
-              spotText: 'The seated machine with two long vertical padded arms on your left and right that you swing inward together in front of your chest.',
-              safetyCue: 'Adjust the seat height so the handles are at mid-chest level and keep a slight bend in your elbows.',
-            },
+              svgKey: "seatedCableRow",
+              caption: "Seated Cable Row Bench (V-Bar Attachment)",
+              spotText: "The low horizontal bench with metal footplates and a low pulley cable in front (the third back photo you shared).",
+              safetyCue: "Keep your back straight—do not round forward or swing backward using lower-back momentum."
+            }
           },
           {
-            id: 'sun-4',
-            name: 'Dumbbell Lateral Raises',
-            targetText: '4 sets × 12–15 reps',
-            sets: 4,
-            defaultReps: '12-15',
-            cue: 'Raise dumbbells out to your sides up to shoulder height for wider shoulders; avoid swinging your body.',
-            machineGuide: {
-              svgKey: 'dumbbells',
-              caption: 'Free-Weight Dumbbells (Standing)',
-              spotText: 'Grab a pair of light-to-moderate dumbbells from the dumbbell rack and stand in an open space.',
-              safetyCue: 'Lead with your elbows and stop at shoulder height—no need to raise the weights higher than your shoulders.',
-            },
-          },
-          {
-            id: 'sun-5',
-            name: 'Seated Triceps Extension Machine',
-            targetText: '3 sets × 10–12 reps',
+            id: "wed-1",
+            name: "Seated Shoulder Press Machine or Smith",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Keep your elbows glued against the angled pad and press the handles down to full lockout.',
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 150,
+            cue: "Press straight overhead with lower back firmly against the seat pad.",
             machineGuide: {
-              svgKey: 'seatedTricepMachine',
-              caption: 'Seated Triceps Extension Machine',
-              spotText: 'The seated arm machine with an angled elbow pad in front of you and two handles that you push downward (the first triceps photo you shared).',
-              safetyCue: 'Keep the backs of your upper arms pressed firmly into the cushion throughout the entire rep.',
-            },
+              svgKey: "shoulderPressMachine",
+              caption: "Seated Overhead Shoulder Press Machine",
+              spotText: "The seated machine with overhead handles beside your ears that you push straight up toward the ceiling (your first shoulder photo).",
+              safetyCue: "Adjust the seat so the handles start right at ear/chin level and don’t arch your lower back off the pad."
+            }
           },
           {
-            id: 'sun-6',
-            name: 'Bodyweight Push-Ups (Finisher)',
-            targetText: '2 sets × max reps',
+            id: "sun-4",
+            name: "Dumbbell Lateral Raises",
+            targetText: "3 sets × 12–15 reps",
+            sets: 3,
+            defaultReps: "12-15",
+            step: 1,
+            rest: 90,
+            cue: "Raise dumbbells out to your sides up to shoulder height for wider shoulders; avoid swinging your body.",
+            machineGuide: {
+              svgKey: "dumbbells",
+              caption: "Free-Weight Dumbbells (Standing)",
+              spotText: "Grab a pair of light-to-moderate dumbbells from the dumbbell rack and stand in an open space.",
+              safetyCue: "Lead with your elbows and stop at shoulder height—no need to raise the weights higher than your shoulders."
+            }
+          },
+          {
+            id: "mon-4",
+            name: "Preacher Curl Machine",
+            targetText: "2 sets × 8–12 reps",
             sets: 2,
-            defaultReps: 'Max',
-            cue: 'Stop 1–2 reps before failure. Lets your shoulder blades move freely after bench pressing.',
+            defaultReps: "8-12",
+            step: 1,
+            rest: 90,
+            cue: "Rest the backs of your arms flat on the cushion and curl smoothly without lifting your elbows.",
             machineGuide: {
-              svgKey: 'pushups',
-              caption: 'Floor Bodyweight Push-Ups',
-              spotText: 'Any open floor or mat space in the gym—no machine needed.',
-              safetyCue: 'Keep your core tight (no sagging lower back) and stop 1–2 reps before total failure so your joints recover for Wednesday.',
-            },
+              svgKey: "preacherCurl",
+              caption: "Seated Preacher Curl Machine",
+              spotText: "The seated biceps station with a steep chest/arm pad where you rest both arms in front of you and curl the bar upward.",
+              safetyCue: "Lower the weight under control until your arms are almost straight, then squeeze up without swinging your shoulders."
+            }
           },
-        ],
+          {
+            id: "sun-5",
+            name: "Seated Triceps Extension Machine",
+            targetText: "2 sets × 8–12 reps",
+            sets: 2,
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 90,
+            cue: "Keep your elbows glued against the angled pad and press the handles down to full lockout.",
+            machineGuide: {
+              svgKey: "seatedTricepMachine",
+              caption: "Seated Triceps Extension Machine",
+              spotText: "The seated arm machine with an angled elbow pad in front of you and two handles that you push downward (the first triceps photo you shared).",
+              safetyCue: "Keep the backs of your upper arms pressed firmly into the cushion throughout the entire rep."
+            }
+          }
+        ]
       },
       {
         dayIndex: 1,
-        shortDay: 'Mon',
-        tabLabel: 'Mon (Pull A)',
-        dayName: 'Monday',
-        title: 'Pull A — Back, Rear Delts & Biceps',
-        subtitle: 'Back Width & Thickness + Batman Rope Pulls + Machine/Cable Biceps',
-        isRestDay: false,
+        key: "lowerA",
+        tabLabel: "Lower A",
+        title: "Lower A — Leg Press & Hamstrings",
+        subtitle: "Legs, calves and core",
         exercises: [
           {
-            id: 'mon-1',
-            name: 'Wide-Grip Cable Lat Pulldown',
-            targetText: '3 sets × 10–12 reps',
-            sets: 3,
-            defaultReps: '10-12',
-            cue: 'Wide overhand grip on the angled ends, drive elbows down to ribs! Avoid grabbing the inner flat bar underhand.',
+            id: "tue-4",
+            name: "Seated Leg Extension (Slow)",
+            targetText: "4 sets × 8 reps",
+            sets: 4,
+            defaultReps: "8",
+            step: 2.5,
+            rest: 120,
+            knee: true,
+            cue: "Do this first. Lift for 3 seconds and lower for 3 seconds, using the part of the range that feels comfortable.",
             machineGuide: {
-              svgKey: 'latPulldown',
-              caption: 'Cable Lat Pulldown Station (Wide Overhand Grip)',
-              spotText: 'The overhead cable station with thigh roller pads and a long bar hanging from the top pulley.',
-              safetyCue: 'Grab the wide angled ends with palms facing AWAY from you, drop shoulders down first, and pull to your upper collarbone to stop the shoulder blade "tak" sound.',
-            },
+              svgKey: "legExtension",
+              caption: "Seated Leg Extension Machine",
+              spotText: "The same combo machine with your ankles BEHIND the roller pad, extending your legs straight forward.",
+              safetyCue: "Mild discomfort up to 3 out of 10 is fine. For sharp pain, stop and do 5 holds of 45 seconds instead."
+            }
           },
           {
-            id: 'mon-2',
-            name: 'Seated Cable Row (V-Bar)',
-            targetText: '3 sets × 10–12 reps',
+            id: "tue-1",
+            name: "Angled 45° Leg Press (Feet High)",
+            targetText: "3 sets × 12–15 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Keep chest tall, neutral V-bar grip, pull handle into your lower stomach and squeeze mid-back.',
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 150,
+            knee: true,
+            cue: "Place feet HIGH near the top edge of the metal platform so your shins stay vertical and protect your knees.",
             machineGuide: {
-              svgKey: 'seatedCableRow',
-              caption: 'Seated Cable Row Bench (V-Bar Attachment)',
-              spotText: 'The low horizontal bench with metal footplates and a low pulley cable in front (the third back photo you shared).',
-              safetyCue: 'Keep your back straight—do not round forward or swing backward using lower-back momentum.',
-            },
+              svgKey: "legPressHigh",
+              caption: "45° Angled Leg Press — Place Feet HIGH",
+              spotText: "The angled sled machine where you sit back and push a large metal footplate upward at a 45-degree angle.",
+              safetyCue: "Place your feet HIGH up on the platform and never lock your knees completely straight at the top."
+            }
           },
           {
-            id: 'mon-3',
-            name: 'Cable Face Pulls (Batman Rope Pull)',
-            targetText: '3 sets × 15 reps',
+            id: "la-rdl",
+            name: "Dumbbell Romanian Deadlift",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '15',
-            cue: 'Set rope at eye level and pull toward your forehead/eyes with thumbs pointing backward.',
+            defaultReps: "8-12",
+            step: 1,
+            rest: 150,
+            note: "Log the weight of one dumbbell.",
+            cue: "Soft knees, push your hips straight back, and keep the dumbbells close to your legs. Stop when your hamstrings feel tight.",
             machineGuide: {
-              svgKey: 'facePull',
-              caption: 'Dual-Rope High Pulley at Eye Level',
-              spotText: 'Attach the double-ended black rope to the cable tower set at chest/eye height ("pulling the string like Batman to eye level").',
-              safetyCue: 'Pull the rope apart toward your temples/eyes while driving your elbows back—great for rear delts and shoulder health.',
-            },
+              svgKey: "rdl",
+              caption: "Romanian Deadlift with Dumbbells",
+              spotText: "Take a pair of dumbbells from the rack and stand in an open space.",
+              safetyCue: "Keep your back flat. If it starts to round, stop lowering there."
+            }
           },
           {
-            id: 'mon-4',
-            name: 'Preacher Curl Machine',
-            targetText: '3 sets × 10–12 reps',
+            id: "tue-3",
+            name: "Seated Leg Curl Machine (Hamstrings)",
+            targetText: "3 sets × 10–12 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Rest the backs of your arms flat on the cushion and curl smoothly without lifting your elbows.',
+            defaultReps: "10-12",
+            step: 2.5,
+            rest: 90,
+            cue: "Lock the thigh pad snug over your legs and curl your heels downward smoothly to strengthen the back of your thighs.",
             machineGuide: {
-              svgKey: 'preacherCurl',
-              caption: 'Seated Preacher Curl Machine',
-              spotText: 'The seated biceps station with a steep chest/arm pad where you rest both arms in front of you and curl the bar upward.',
-              safetyCue: 'Lower the weight under control until your arms are almost straight, then squeeze up without swinging your shoulders.',
-            },
+              svgKey: "seatedLegCurl",
+              caption: "Seated Leg Curl Machine (Back of Thighs)",
+              spotText: "The Leg Extension / Leg Curl combo machine set with your ankles resting ON TOP of the roller pad.",
+              safetyCue: "Strong hamstrings act as shock absorbers for your knees—control the weight slowly on the way back up."
+            }
           },
           {
-            id: 'mon-5',
-            name: 'Low Cable Bicep Curls ("Girl Machine")',
-            targetText: '3 sets × 12 reps',
+            id: "fri-4",
+            name: "Tilt Seat Calf Machine",
+            targetText: "3 sets × 12–15 reps",
             sets: 3,
-            defaultReps: '12',
-            cue: 'Stand tall with elbows pinned to your ribs and curl the bar up for constant cable tension.',
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            cue: "Sit with the pad resting just above your knees, flip the red safety handle, and press onto your tiptoes with a 1-second pause.",
             machineGuide: {
-              svgKey: 'lowCableCurl',
-              caption: 'Low Cable Pulley Bicep Curl',
-              spotText: 'The cable tower with the pulley clip locked all the way down near the floor and a short straight/curl bar attached (the "girl machine" photo you shared).',
-              safetyCue: 'Keep your elbows pinned right by your sides—don’t let your elbows drift forward as you curl up.',
-            },
+              svgKey: "tiltSeatCalf",
+              caption: "Star Trac Tilt Seat Calf Machine",
+              spotText: "The seated calf machine with the knee thigh pad and red safety lever.",
+              safetyCue: "Lower your heels for a gentle stretch at the bottom and push smoothly onto your toes—zero knee or shoulder strain."
+            }
           },
-        ],
+          {
+            id: "tue-5",
+            name: "Captain’s Chair Knee / Leg Raises",
+            targetText: "3 sets × 12–15 reps",
+            sets: 3,
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            bodyweight: true,
+            cue: "Rest your forearms on the padded armrests (sparing your shoulders) and curl your knees/legs up smoothly without swinging.",
+            machineGuide: {
+              svgKey: "hangingLegRaise",
+              caption: "Captain’s Chair / Dip Station Leg Raises",
+              spotText: "The vertical core station with padded arm rests and back pad—no hanging by your hands required.",
+              safetyCue: "Curl your pelvis slightly upward as you raise your knees so your abs do all the work."
+            }
+          }
+        ]
       },
       {
         dayIndex: 2,
-        shortDay: 'Tue',
-        tabLabel: 'Tue (Legs A)',
-        dayName: 'Tuesday',
-        title: 'Legs A — All-Machine Knee-Safe Legs & Core',
-        subtitle: 'Angled Leg Press + Hack Squat + Seated Leg Curl & Extension + Core',
-        isRestDay: false,
+        key: "upperB",
+        tabLabel: "Upper B",
+        title: "Upper B — Incline Press & Back Thickness",
+        subtitle: "Upper chest, back, rear shoulders and arms",
         exercises: [
           {
-            id: 'tue-1',
-            name: 'Angled 45° Leg Press (Feet High)',
-            targetText: '3 sets × 12–15 reps',
+            id: "sun-2",
+            name: "Incline Bench Press (30° DB/BB)",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '12-15',
-            cue: 'Place feet HIGH near the top edge of the metal platform so your shins stay vertical and protect your knees.',
+            defaultReps: "8-12",
+            step: 1.25,
+            rest: 150,
+            cue: "Set adjustable bench 2 notches up (~30°) with dumbbells, or use the fixed incline barbell station.",
             machineGuide: {
-              svgKey: 'legPressHigh',
-              caption: '45° Angled Leg Press — Place Feet HIGH',
-              spotText: 'The angled sled machine where you sit back and push a large metal footplate upward at a 45-degree angle.',
-              safetyCue: 'Place your feet HIGH up on the platform and never lock your knees completely straight at the top.',
-            },
+              svgKey: "inclineBench",
+              caption: "30° Adjustable Bench with Dumbbells or Incline Rack",
+              spotText: "Either the fixed angled barbell bench station or a free-weight adjustable bench lifted up 2 notches (~30 degrees) in front of the dumbbell rack.",
+              safetyCue: "Do not set the bench too steep (45°+), or your shoulders will take over instead of your upper chest."
+            }
           },
           {
-            id: 'tue-2',
-            name: 'Hack Squat Machine (Feet High)',
-            targetText: '3 sets × 10–12 reps',
+            id: "thu-1",
+            name: "Plate-Loaded Lat Pulldown Machine",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Place feet HIGH up on the platform and use moderate weight. Skip immediately if your knee pinches.',
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 150,
+            cue: "Load weight plates onto the arms, sit facing the thigh pad, and pull elbows down to your hips.",
             machineGuide: {
-              svgKey: 'hackSquat',
-              caption: 'Hack Squat Machine — Feet High on Plate',
-              spotText: 'The angled sled machine with padded shoulder rests where you lie back and push yourself upward.',
-              safetyCue: 'Keep your feet high near the top of the footplate so your knees don’t travel far past your toes.',
-            },
+              svgKey: "plateLatPulldown",
+              caption: "Plate-Loaded Lat Pulldown Combo Machine",
+              spotText: "The heavy black plate-loaded machine where you sit facing the frame and pull two overhead lever arms down (your second back photo).",
+              safetyCue: "Drive your elbows straight down toward your pockets and pause for 1 second at the bottom squeeze."
+            }
           },
           {
-            id: 'tue-3',
-            name: 'Seated Leg Curl Machine (Hamstrings)',
-            targetText: '3 sets × 12 reps',
+            id: "thu-2",
+            name: "Seated Cable Row (Wide Overhand Grip)",
+            targetText: "3 sets × 8–12 reps",
             sets: 3,
-            defaultReps: '12',
-            cue: 'Lock the thigh pad snug over your legs and curl your heels downward smoothly to strengthen the back of your thighs.',
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 150,
+            cue: "Attach the long lat bar to the seated row machine with an overhand grip and pull toward lower chest.",
             machineGuide: {
-              svgKey: 'seatedLegCurl',
-              caption: 'Seated Leg Curl Machine (Back of Thighs)',
-              spotText: 'The Leg Extension / Leg Curl combo machine set with your ankles resting ON TOP of the roller pad.',
-              safetyCue: 'Strong hamstrings act as shock absorbers for your knees—control the weight slowly on the way back up.',
-            },
+              svgKey: "seatedCableRow",
+              caption: "Seated Cable Row (Wide Overhand Bar)",
+              spotText: "Use the same low seated row bench as Upper A, but clip on the wider bar with palms facing downward.",
+              safetyCue: "Pull the bar toward your lower chest with elbows flared slightly out to hit upper back and rear delts."
+            }
           },
           {
-            id: 'tue-4',
-            name: 'Seated Leg Extension (Light & Slow)',
-            targetText: '2 sets × 15 reps',
+            id: "sun-3",
+            name: "Pec Deck Fly Machine",
+            targetText: "3 sets × 12–15 reps",
+            sets: 3,
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            cue: "Squeeze handles together in front of your chest, then control the stretch back slowly.",
+            machineGuide: {
+              svgKey: "pecDeck",
+              caption: "Seated Pec Deck Fly Machine",
+              spotText: "The seated machine with two long vertical padded arms on your left and right that you swing inward together in front of your chest.",
+              safetyCue: "Adjust the seat height so the handles are at mid-chest level and keep a slight bend in your elbows."
+            }
+          },
+          {
+            id: "mon-3",
+            name: "Cable Face Pulls (Batman Rope Pull)",
+            targetText: "3 sets × 12–15 reps",
+            sets: 3,
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            cue: "Set rope at eye level and pull toward your forehead/eyes with thumbs pointing backward.",
+            machineGuide: {
+              svgKey: "facePull",
+              caption: "Dual-Rope High Pulley at Eye Level",
+              spotText: "Attach the double-ended black rope to the cable tower set at chest/eye height (\"pulling the string like Batman to eye level\").",
+              safetyCue: "Pull the rope apart toward your temples/eyes while driving your elbows back—great for rear delts and shoulder health."
+            }
+          },
+          {
+            id: "thu-4",
+            name: "Dumbbell Alternating Bicep Curls",
+            targetText: "2 sets × 8–12 reps",
             sets: 2,
-            defaultReps: '15',
-            cue: 'Light weight and slow tempo for quad blood flow. Skip immediately if you feel sharp kneecap pressure.',
+            defaultReps: "8-12",
+            step: 1,
+            rest: 90,
+            cue: "Curl one dumbbell at a time while twisting your pinky upward at the top; lower slowly.",
             machineGuide: {
-              svgKey: 'legExtension',
-              caption: 'Seated Leg Extension Machine (Light Weight)',
-              spotText: 'The same combo machine with your ankles BEHIND the roller pad, extending your legs straight forward.',
-              safetyCue: 'Use light weight only. Mild thigh burn is good; any sharp pain behind the kneecap means skip this move completely.',
-            },
+              svgKey: "dumbbells",
+              caption: "Standing Dumbbell Alternating Curls",
+              spotText: "Grab a pair of dumbbells from the rack—keep elbows pinned to your ribs.",
+              safetyCue: "Control the weight on the way down for 2 seconds instead of letting it drop."
+            }
           },
           {
-            id: 'tue-5',
-            name: 'Captain’s Chair Knee / Leg Raises',
-            targetText: '3 sets × 12–15 reps',
-            sets: 3,
-            defaultReps: '12-15',
-            cue: 'Rest your forearms on the padded armrests (sparing your shoulders) and curl your knees/legs up smoothly without swinging.',
+            id: "wed-6",
+            name: "High Cable Triceps Pushdowns",
+            targetText: "2 sets × 8–12 reps",
+            sets: 2,
+            defaultReps: "8-12",
+            step: 2.5,
+            rest: 90,
+            cue: "Use the rope or single handle on a high pulley; pin elbows to ribs and extend straight down.",
             machineGuide: {
-              svgKey: 'hangingLegRaise',
-              caption: 'Captain’s Chair / Dip Station Leg Raises',
-              spotText: 'The vertical core station with padded arm rests and back pad—no hanging by your hands required.',
-              safetyCue: 'Curl your pelvis slightly upward as you raise your knees so your abs do all the work.',
-            },
-          },
-        ],
+              svgKey: "highCablePushdown",
+              caption: "High Cable Pulley Triceps Pushdown",
+              spotText: "Set the cable pulley clip to the highest notch at the top of the tower with a rope or single handle (the second triceps photo you shared).",
+              safetyCue: "Keep your elbows locked tightly by your sides—only your forearms should move."
+            }
+          }
+        ]
       },
       {
         dayIndex: 3,
-        shortDay: 'Wed',
-        tabLabel: 'Wed (Push B)',
-        dayName: 'Wednesday',
-        title: 'Push B — Shoulders, Chest Angles & Triceps',
-        subtitle: 'Fresh Overhead Shoulders (72h after Sunday) + Chest Angles + Triceps',
-        isRestDay: false,
+        key: "lowerB",
+        tabLabel: "Lower B",
+        title: "Lower B — Hamstrings, Glutes & Hips",
+        subtitle: "Lighter leg press, hamstrings, glutes and hips",
         exercises: [
           {
-            id: 'wed-1',
-            name: 'Seated Shoulder Press Machine or Smith',
-            targetText: '3 sets × 8–10 reps',
-            sets: 3,
-            defaultReps: '8-10',
-            cue: 'Press straight overhead with lower back firmly against the seat pad.',
-            machineGuide: {
-              svgKey: 'shoulderPressMachine',
-              caption: 'Seated Overhead Shoulder Press Machine',
-              spotText: 'The seated machine with overhead handles beside your ears that you push straight up toward the ceiling (your first shoulder photo).',
-              safetyCue: 'Adjust the seat so the handles start right at ear/chin level and don’t arch your lower back off the pad.',
-            },
-          },
-          {
-            id: 'wed-2',
-            name: 'Decline Barbell OR Incline Smith Press',
-            targetText: '3 sets × 10–12 reps',
-            sets: 3,
-            defaultReps: '10-12',
-            cue: 'Hit lower chest on the decline bench or upper chest inside the guided Smith machine.',
-            machineGuide: {
-              svgKey: 'declineOrSmith',
-              caption: 'Decline Bench Station OR Smith Machine',
-              spotText: 'Either the head-downward decline bench with ankle roller pads (third bench in your chest photo) OR an incline bench rolled inside the Smith Machine.',
-              safetyCue: 'If using the Smith Machine, twist the bar hooks securely onto the safety pegs when you finish your last rep.',
-            },
-          },
-          {
-            id: 'wed-3',
-            name: 'Cable Crossover Chest Flyes',
-            targetText: '3 sets × 12–15 reps',
-            sets: 3,
-            defaultReps: '12-15',
-            cue: 'Step slightly forward between the dual cables, keep soft elbows, and bring handles together.',
-            machineGuide: {
-              svgKey: 'cableCrossover',
-              caption: 'Dual Cable Crossover Station',
-              spotText: 'Stand in the center between the two tall cable towers holding a single D-handle in each hand (the second chest photo you shared).',
-              safetyCue: 'Keep one foot slightly in front of the other for balance and hug a big imaginary tree as your hands meet.',
-            },
-          },
-          {
-            id: 'wed-4',
-            name: 'Dumbbell Lateral Raises',
-            targetText: '4 sets × 12–15 reps',
+            id: "lb-ext",
+            name: "Seated Leg Extension (Slow)",
+            targetText: "4 sets × 8 reps",
             sets: 4,
-            defaultReps: '12-15',
-            cue: 'Raise dumbbells out to shoulder height with controlled tempo for side-delt width.',
+            defaultReps: "8",
+            step: 2.5,
+            rest: 120,
+            knee: true,
+            sameAs: "tue-4",
+            cue: "Do this first. Lift for 3 seconds and lower for 3 seconds, using the part of the range that feels comfortable.",
             machineGuide: {
-              svgKey: 'dumbbells',
-              caption: 'Free-Weight Dumbbells (Standing)',
-              spotText: 'Grab a pair of light dumbbells from the rack—keep the weight light enough that you don’t have to swing your hips.',
-              safetyCue: 'Lower the dumbbells slowly over 2 seconds on every rep.',
-            },
+              svgKey: "legExtension",
+              caption: "Seated Leg Extension Machine",
+              spotText: "The same combo machine with your ankles BEHIND the roller pad, extending your legs straight forward.",
+              safetyCue: "Mild discomfort up to 3 out of 10 is fine. For sharp pain, stop and do 5 holds of 45 seconds instead."
+            }
           },
           {
-            id: 'wed-5',
-            name: 'Lying EZ-Bar / Barbell Skull Crushers',
-            targetText: '3 sets × 10–12 reps',
+            id: "fri-1",
+            name: "Angled 45° Leg Press (Light, Feet High)",
+            targetText: "3 sets × 12–15 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Lie on a flat bench, bend only your elbows to lower the bar behind/above your head, and lift back up.',
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 120,
+            knee: true,
+            cue: "Lighter than Lower A. Smooth, controlled reps with feet high on the plate.",
             machineGuide: {
-              svgKey: 'skullCrusher',
-              caption: 'Flat Bench + EZ-Curl Bar or Short Barbell',
-              spotText: 'The exercise you described: lying flat on a bench holding a bar/EZ-bar, lowering it over/behind your head, and lifting up again.',
-              safetyCue: 'Keep your upper arms angled slightly back toward your head so your triceps stay under tension even at the top.',
-            },
+              svgKey: "legPressHigh",
+              caption: "45° Angled Leg Press — Feet High",
+              spotText: "Same angled leg press machine as Lower A. Keep feet high and shoulder-width apart.",
+              safetyCue: "Stop just short of locking out your knees at the top of each rep."
+            }
           },
           {
-            id: 'wed-6',
-            name: 'High Cable Triceps Pushdowns',
-            targetText: '3 sets × 12 reps',
+            id: "lb-back",
+            name: "Back Extension",
+            targetText: "3 sets × 12–15 reps",
             sets: 3,
-            defaultReps: '12',
-            cue: 'Use the rope or single handle on a high pulley; pin elbows to ribs and extend straight down.',
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            bodyweight: true,
+            cue: "Bend at the hips, then squeeze your glutes to come up. Stop when your body is in a straight line.",
             machineGuide: {
-              svgKey: 'highCablePushdown',
-              caption: 'High Cable Pulley Triceps Pushdown',
-              spotText: 'Set the cable pulley clip to the highest notch at the top of the tower with a rope or single handle (the second triceps photo you shared).',
-              safetyCue: 'Keep your elbows locked tightly by your sides—only your forearms should move.',
-            },
+              svgKey: "backExtension",
+              caption: "Back Extension Bench",
+              spotText: "The angled bench with a hip pad and ankle rollers. If your gym has none, do glute bridges with your upper back on a flat bench.",
+              safetyCue: "Do not lean back past a straight line at the top."
+            }
           },
           {
-            id: 'wed-7',
-            name: 'Bodyweight Push-Ups (Finisher)',
-            targetText: '2 sets × max reps',
-            sets: 2,
-            defaultReps: 'Max',
-            cue: 'Final chest & triceps burnout—stop 1–2 reps before total failure.',
-            machineGuide: {
-              svgKey: 'pushups',
-              caption: 'Floor Bodyweight Push-Ups',
-              spotText: 'Any open floor space—final upper-body finisher before Thursday’s Pull B day.',
-              safetyCue: 'Keep a straight line from head to heels and breathe steadily.',
-            },
-          },
-        ],
-      },
-      {
-        dayIndex: 4,
-        shortDay: 'Thu',
-        tabLabel: 'Thu (Pull B)',
-        dayName: 'Thursday',
-        title: 'Pull B — Heavy Back, Rear Delts & Dumbbell Biceps',
-        subtitle: 'Plate-Loaded Vertical Pulldown + Wide Row + Dumbbell Biceps',
-        isRestDay: false,
-        exercises: [
-          {
-            id: 'thu-1',
-            name: 'Plate-Loaded Lat Pulldown Machine',
-            targetText: '3 sets × 8–10 reps',
+            id: "fri-2",
+            name: "Kneeling Leg Curl Machine (1 Leg at a Time)",
+            targetText: "3 sets × 10–12 reps each leg",
             sets: 3,
-            defaultReps: '8-10',
-            cue: 'Load weight plates onto the arms, sit facing the thigh pad, and pull elbows down to your hips.',
+            defaultReps: "10-12",
+            step: 2.5,
+            rest: 90,
+            cue: "Kneel one knee on the pad, lean forearms on the front rest, and curl your heel up toward your glute.",
             machineGuide: {
-              svgKey: 'plateLatPulldown',
-              caption: 'Plate-Loaded Lat Pulldown Combo Machine',
-              spotText: 'The heavy black plate-loaded machine where you sit facing the frame and pull two overhead lever arms down (your second back photo).',
-              safetyCue: 'Drive your elbows straight down toward your pockets and pause for 1 second at the bottom squeeze.',
-            },
+              svgKey: "kneelingLegCurl",
+              caption: "Star Trac Kneeling Leg Curl Machine",
+              spotText: "The kneeling hamstring curl machine where you rest one knee on the cushion and curl one leg at a time.",
+              safetyCue: "Keep your hips pressed forward against the front pad—don’t arch your lower back as you curl."
+            }
           },
           {
-            id: 'thu-2',
-            name: 'Seated Cable Row (Wide Overhand Grip)',
-            targetText: '3 sets × 10–12 reps',
+            id: "fri-3",
+            name: "Hip Abductor / Adductor Machine",
+            targetText: "3 sets × 12–15 reps",
             sets: 3,
-            defaultReps: '10-12',
-            cue: 'Attach the long lat bar to the seated row machine with an overhand grip and pull toward lower chest.',
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            cue: "Push knees outward (and/or squeeze inward) smoothly—strengthens glute stabilizers so your kneecap tracks pain-free.",
             machineGuide: {
-              svgKey: 'seatedCableRow',
-              caption: 'Seated Cable Row (Wide Overhand Bar)',
-              spotText: 'Use the same low seated row bench as Monday, but clip on the wider bar with palms facing downward.',
-              safetyCue: 'Pull the bar toward your lower chest with elbows flared slightly out to hit upper back and rear delts.',
-            },
-          },
-          {
-            id: 'thu-3',
-            name: 'Reverse Pec Deck Fly (Rear Delts)',
-            targetText: '3 sets × 15 reps',
-            sets: 3,
-            defaultReps: '15',
-            cue: 'Sit facing the chest pad, grab the outer handles, and sweep your arms straight backward.',
-            machineGuide: {
-              svgKey: 'reversePecDeck',
-              caption: 'Reverse Pec Deck Rear Delt Machine',
-              spotText: 'The same Pec Deck machine from Sunday, but set the arms all the way back, sit facing the chest pad, and push backward (your second shoulder photo).',
-              safetyCue: 'Keep your shoulders down away from your ears so your rear delts work instead of your neck/traps.',
-            },
-          },
-          {
-            id: 'thu-4',
-            name: 'Dumbbell Alternating Bicep Curls',
-            targetText: '3 sets × 10–12 reps',
-            sets: 3,
-            defaultReps: '10-12',
-            cue: 'Curl one dumbbell at a time while twisting your pinky upward at the top; lower slowly.',
-            machineGuide: {
-              svgKey: 'dumbbells',
-              caption: 'Standing Dumbbell Alternating Curls',
-              spotText: 'Grab a pair of dumbbells from the rack—keep elbows pinned to your ribs.',
-              safetyCue: 'Control the weight on the way down for 2 seconds instead of letting it drop.',
-            },
-          },
-          {
-            id: 'thu-5',
-            name: 'Dumbbell Hammer Curls',
-            targetText: '3 sets × 10–12 reps',
-            sets: 3,
-            defaultReps: '10-12',
-            cue: 'Hold dumbbells with palms facing each other (like holding a hammer) to build forearm & arm thickness.',
-            machineGuide: {
-              svgKey: 'dumbbells',
-              caption: 'Standing Dumbbell Hammer Curls',
-              spotText: 'Same dumbbells—keep your thumbs pointing straight up/forward throughout the curl.',
-              safetyCue: 'Avoid swinging your torso backward to lift the dumbbells.',
-            },
-          },
-        ],
-      },
-      {
-        dayIndex: 5,
-        shortDay: 'Fri',
-        tabLabel: 'Fri (Legs B)',
-        dayName: 'Friday',
-        title: 'Legs B — Knee Prehab, Calves & Core Machines',
-        subtitle: 'Kneeling Leg Curl + Hip Abductor + Tilt Seat Calf Machine + Core',
-        isRestDay: false,
-        exercises: [
-          {
-            id: 'fri-1',
-            name: 'Angled 45° Leg Press (Moderate, Feet High)',
-            targetText: '3 sets × 12 reps',
-            sets: 3,
-            defaultReps: '12',
-            cue: 'Slightly lighter than Tuesday—smooth, controlled reps with feet high on the plate.',
-            machineGuide: {
-              svgKey: 'legPressHigh',
-              caption: '45° Angled Leg Press — Feet High',
-              spotText: 'Same angled leg press machine as Tuesday—keep feet high and shoulder-width apart.',
-              safetyCue: 'Stop just short of locking out your knees at the top of each rep.',
-            },
-          },
-          {
-            id: 'fri-2',
-            name: 'Kneeling Leg Curl Machine (1 Leg at a Time)',
-            targetText: '3 sets × 12 reps each leg',
-            sets: 3,
-            defaultReps: '12',
-            cue: 'Kneel one knee on the pad, lean forearms on the front rest, and curl your heel up toward your glute.',
-            machineGuide: {
-              svgKey: 'kneelingLegCurl',
-              caption: 'Star Trac Kneeling Leg Curl Machine',
-              spotText: 'The kneeling hamstring curl machine where you rest one knee on the cushion and curl one leg at a time.',
-              safetyCue: 'Keep your hips pressed forward against the front pad—don’t arch your lower back as you curl.',
-            },
-          },
-          {
-            id: 'fri-3',
-            name: 'Hip Abductor / Adductor Machine',
-            targetText: '3 sets × 15 reps',
-            sets: 3,
-            defaultReps: '15',
-            cue: 'Push knees outward (and/or squeeze inward) smoothly—strengthens glute stabilizers so your kneecap tracks pain-free.',
-            machineGuide: {
-              svgKey: 'hipAbductor',
-              caption: 'Seated Hip Abductor / Adductor Machine',
-              spotText: 'The seated outer/inner thigh machine—great for stabilizing your hip and protecting your knee joint.',
-              safetyCue: 'Sit tall against the backrest and pause for 1 second at peak squeeze without bouncing the plates.',
-            },
-          },
-          {
-            id: 'fri-4',
-            name: 'Tilt Seat Calf Machine',
-            targetText: '3 sets × 15 reps',
-            sets: 3,
-            defaultReps: '15',
-            cue: 'Sit with the pad resting just above your knees, flip the red safety handle, and press onto your tiptoes with a 1-second pause.',
-            machineGuide: {
-              svgKey: 'tiltSeatCalf',
-              caption: 'Star Trac Tilt Seat Calf Machine',
-              spotText: 'The seated calf machine with the knee thigh pad and red safety lever.',
-              safetyCue: 'Lower your heels for a gentle stretch at the bottom and push smoothly onto your toes—zero knee or shoulder strain.',
-            },
-          },
-          {
-            id: 'fri-5',
-            name: 'Captain’s Chair Knee / Leg Raises',
-            targetText: '3 sets × 12–15 reps',
-            sets: 3,
-            defaultReps: '12-15',
-            cue: 'Finish Friday with 3 controlled sets of Captain’s Chair knee/leg raises before Saturday’s full rest day.',
-            machineGuide: {
-              svgKey: 'hangingLegRaise',
-              caption: 'Captain’s Chair / Dip Station Leg Raises',
-              spotText: 'Forearm-supported vertical leg raise station—zero planks or treadmill needed.',
-              safetyCue: 'Lower your legs slowly over 2 seconds instead of letting them drop.',
-            },
-          },
-        ],
-      },
-      {
-        dayIndex: 6,
-        shortDay: 'Sat',
-        tabLabel: 'Sat (Rest)',
-        dayName: 'Saturday',
-        title: 'Full Rest & Recovery Day',
-        subtitle: 'No gym, no 100 push-ups — muscles repair and grow while you rest!',
-        isRestDay: true,
-        exercises: [],
-      },
+              svgKey: "hipAbductor",
+              caption: "Seated Hip Abductor / Adductor Machine",
+              spotText: "The seated outer/inner thigh machine—great for stabilizing your hip and protecting your knee joint.",
+              safetyCue: "Sit tall against the backrest and pause for 1 second at peak squeeze without bouncing the plates."
+            }
+          }
+        ]
+      }
     ];
 
     /**
@@ -1488,10 +1446,17 @@
     const THEME_KEY = 'gymTracker6Day_theme';
     const WEBHOOK_KEY = 'gymTracker6Day_sheetsWebhook';
 
+    const BODY_KEY = 'gymCoach_body_v1';
+    const MIGRATED_KEY = 'gymCoach_4day_migrated';
+    const BAR_KG = 20;
+    const WEEKLY_TARGET = 4;
+
     let appState = loadState();
     let workoutHistory = loadHistory();
+    let bodyLog = loadBodyLog();
+    migrateToFourDay();
     let sheetsWebhookUrl = localStorage.getItem(WEBHOOK_KEY) || '';
-    let selectedDayIndex = new Date().getDay(); // 0 = Sun ... 6 = Sat
+    let selectedDayIndex = getStartingWorkoutIndex();
     let currentTab = 'workout'; // 'workout' | 'analytics'
     let resetConfirmTimeout = null;
     let isResetArmed = false;
@@ -1533,33 +1498,134 @@
     }
 
     function getExerciseState(ex) {
-      if (!appState[ex.id]) {
-        appState[ex.id] = {
-          setCount: ex.sets,
-          sets: {},
-        };
+      const st = appState[ex.id] || (appState[ex.id] = { sets: {} });
+      st.sets = st.sets || {};
+      const started = Object.values(st.sets).some((d) => d.done || d.reps);
+      if (!st.setCount || (!started && !st.setsEdited)) st.setCount = getCoachPlan(ex).sets;
+      return st;
+    }
+
+    /** First run of the 4-day version: keep a copy of the old data, then clear last week's typed reps. */
+    function migrateToFourDay() {
+      try {
+        if (localStorage.getItem(MIGRATED_KEY)) return;
+        localStorage.setItem(
+          'gymCoach_backup_before4day',
+          JSON.stringify({ state: appState, history: workoutHistory })
+        );
+        WORKOUT_PLAN.forEach((day) =>
+          day.exercises.forEach((ex) => {
+            const st = appState[ex.id];
+            if (!st) return;
+            const anyDone = Object.values(st.sets || {}).some((d) => d.done);
+            if (!anyDone) st.setCount = ex.sets;
+            Object.values(st.sets || {}).forEach((d) => {
+              if (!d.done) d.reps = '';
+            });
+          })
+        );
+        localStorage.setItem(MIGRATED_KEY, '1');
+        saveState();
+      } catch (e) {
+        console.error('Migration skipped:', e);
       }
-      if (!appState[ex.id].setCount) {
-        appState[ex.id].setCount = ex.sets;
+    }
+
+    function getNextWorkoutIndex() {
+      const last = workoutHistory[0];
+      const idx = last ? WORKOUT_PLAN.findIndex((d) => d.key === last.workoutKey) : -1;
+      return (idx + 1) % WORKOUT_PLAN.length;
+    }
+
+    /** Open an unfinished workout if there is one, otherwise the next in line. */
+    function getStartingWorkoutIndex() {
+      const open = WORKOUT_PLAN.findIndex((day) =>
+        day.exercises.some((ex) =>
+          Object.values((appState[ex.id] && appState[ex.id].sets) || {}).some((d) => d.done)
+        )
+      );
+      return open >= 0 ? open : getNextWorkoutIndex();
+    }
+
+    function localIsoDate(d = new Date()) {
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+    }
+
+    function getWorkoutsThisWeek() {
+      const start = new Date();
+      start.setDate(start.getDate() - start.getDay()); // week starts Sunday
+      const from = localIsoDate(start);
+      return workoutHistory.filter((h) => h.isoDate >= from).length;
+    }
+
+    /** The plan exercise that a saved exercise belongs to (null if it is no longer in the plan). */
+    function findPlanMatch(logged) {
+      const all = WORKOUT_PLAN.flatMap((d) => d.exercises);
+      return all.find((e) => e.id === logged.id) || all.find((e) => e.name === logged.name) || null;
+    }
+
+    function exerciseKey(logged) {
+      const ex = findPlanMatch(logged);
+      return ex ? ex.sameAs || ex.id : logged.name;
+    }
+
+    function wholeReps(value) {
+      return /^\s*\d+\s*$/.test(String(value)) ? parseInt(value, 10) : 0;
+    }
+
+    /** Most recent finished sets for an exercise. */
+    /** Finished sets of an exercise, newest session first. Easy-week sessions are left out. */
+    function getPastSessions(ex, limit) {
+      const key = ex.sameAs || ex.id;
+      const found = [];
+      for (const session of workoutHistory) {
+        if (session.easy) continue;
+        const logged = (session.exercises || []).find((item) => exerciseKey(item) === key);
+        const sets = logged ? (logged.sets || []).filter((x) => x.done) : [];
+        if (sets.length) found.push({ date: session.isoDate, sets });
+        if (found.length >= limit) break;
       }
-      return appState[ex.id];
+      return found;
+    }
+
+    function getLastSets(ex) {
+      const past = getPastSessions(ex, 1)[0];
+      return past ? past.sets : null;
     }
 
     function getSetData(ex, setIdx) {
       const exState = getExerciseState(ex);
-      if (!exState.sets[setIdx]) {
-        const prevSet = exState.sets[setIdx - 1] || {};
-        const inheritedWeight = setIdx > 1 ? (prevSet.weight || '') : '';
-        const inheritedReps = setIdx > 1 ? (prevSet.reps || '') : '';
-
-        exState.sets[setIdx] = {
-          done: false,
-          weight: inheritedWeight,
-          reps: inheritedReps,
-          placeholderReps: ex.defaultReps || '',
-        };
+      const d =
+        exState.sets[setIdx] ||
+        (exState.sets[setIdx] = { done: false, weight: '', reps: '', placeholderReps: ex.defaultReps || '' });
+      // Until you change a row yourself, its weight follows the coach's plan.
+      if (!d.done && !d.reps && !d.touched) {
+        const planned = getCoachPlan(ex).weight;
+        if (planned !== null) d.weight = planned ? String(planned) : '';
       }
-      return exState.sets[setIdx];
+      return d;
+    }
+
+    /** Bench is typed as one side, so its volume counts both sides and the bar. */
+    function liftedKg(logged, weight) {
+      const ex = findPlanMatch(logged);
+      return ex && ex.perSide && weight > 0 ? weight * 2 + BAR_KG : weight;
+    }
+
+    function unitFor(logged) {
+      const ex = findPlanMatch(logged);
+      return ex && ex.perSide ? 'kg/side' : 'kg';
+    }
+
+    function sessionVolume(session) {
+      let total = 0;
+      (session.exercises || []).forEach((ex) =>
+        (ex.sets || []).forEach((x) => {
+          if (x.done) total += liftedKg(ex, parseFloat(x.weight) || 0) * (wholeReps(x.reps) || 10);
+        })
+      );
+      return Math.round(total);
     }
 
     /**
@@ -1574,11 +1640,12 @@
         return;
       }
       const prevSet = getSetData(ex, exState.setCount);
+      exState.setsEdited = true;
       exState.setCount += 1;
       exState.sets[exState.setCount] = {
         done: false,
         weight: prevSet.weight || '',
-        reps: prevSet.reps || '',
+        reps: '',
         placeholderReps: ex.defaultReps || '',
       };
       const newSet = exState.sets[exState.setCount];
@@ -1596,6 +1663,7 @@
         showToast('At least 1 set is required');
         return;
       }
+      exState.setsEdited = true;
       delete exState.sets[exState.setCount];
       exState.setCount -= 1;
       saveState();
@@ -1614,43 +1682,127 @@
     /**
      * AUTOMATIC PROGRESSIVE OVERLOAD LEVEL-UP COACH (#1)
      */
-    function getLevelUpRecommendation(ex) {
-      if (!workoutHistory || workoutHistory.length === 0) return null;
+    const EASY_AFTER = 24; // workouts (about 6 weeks), followed by 4 easy ones
 
-      for (const session of workoutHistory) {
-        const loggedEx = session.exercises.find(
-          (item) => item.id === ex.id || item.name === ex.name
-        );
-        if (loggedEx && loggedEx.sets && loggedEx.sets.length > 0) {
-          const repMatches = String(ex.defaultReps).match(/\d+/g);
-          if (!repMatches) return null;
-          const topTargetRep = parseInt(repMatches[repMatches.length - 1], 10);
+    function isEasyWeek() {
+      return workoutHistory.filter((h) => h.workoutKey).length % (EASY_AFTER + 4) >= EASY_AFTER;
+    }
 
-          let maxWeightUsed = 0;
-          let allSetsHitTarget = true;
-          let completedCount = 0;
+    function getCoachMeta() {
+      const today = localIsoDate();
+      if (!appState.coachMeta || appState.coachMeta.date !== today) appState.coachMeta = { date: today };
+      const m = appState.coachMeta;
+      m.skipped = m.skipped || [];
+      m.later = m.later || [];
+      m.warmed = m.warmed || [];
+      return m;
+    }
 
-          loggedEx.sets.forEach((s) => {
-            if (s.weight > maxWeightUsed) maxWeightUsed = s.weight;
-            const actualReps = parseInt(s.reps, 10) || s.numericReps || 0;
-            if (s.done) completedCount += 1;
-            if (actualReps < topTargetRep) {
-              allSetsHitTarget = false;
-            }
-          });
+    function roundToStep(ex, kg) {
+      return Math.max(0, +(Math.round(kg / ex.step) * ex.step).toFixed(2));
+    }
 
-          if (maxWeightUsed > 0 && completedCount >= ex.sets && allSetsHitTarget) {
-            const suggestedWeight = maxWeightUsed + 2.5;
-            return {
-              lastWeight: maxWeightUsed,
-              suggestedWeight,
-              topTargetRep,
-            };
-          }
-          return null;
-        }
+    /** About 10% lighter, and always at least one step. */
+    function lighter(ex, kg) {
+      return Math.max(0, Math.min(roundToStep(ex, kg * 0.9), +(kg - ex.step).toFixed(2)));
+    }
+
+    /**
+     * THE COACH: decides sets, weight and reps from what you did last time.
+     * weight is null when there is no record yet.
+     */
+    function getCoachPlan(ex) {
+      const range = String(ex.defaultReps).match(/\d+/g).map(Number);
+      const low = range[0];
+      const top = range[range.length - 1];
+      const same = (reps) => Array(ex.sets).fill(reps);
+      const past = getPastSessions(ex, 3);
+      const easy = isEasyWeek();
+
+      if (!past.length) {
+        return {
+          sets: easy ? 2 : ex.sets, weight: ex.bodyweight ? 0 : null, reps: same(Math.min(top, low + 2)), low, top, kind: 'first',
+          why: ex.bodyweight ? 'First time. Start with body weight only.' : `First time. Pick a weight you think you can lift about ${top} times.`,
+        };
       }
-      return null;
+
+      const kg = (x) => parseFloat(x.weight) || 0;
+      const last = past[0].sets;
+      const weight = kg(last[last.length - 1]);
+      const working = last.filter((x) => kg(x) === weight);
+      const plan = (kind, w, reps, why) => ({ sets: ex.sets, weight: w, reps, low, top, kind, why });
+
+      if (easy) {
+        return { ...plan('easy', roundToStep(ex, weight * 0.8), same(low), 'Easy week. Lighter on purpose, so your body can recover.'), sets: 2 };
+      }
+      if (ex.knee && getCoachMeta().knee === 'sore') {
+        return plan('knee', lighter(ex, weight), same(low), 'Your knee was sore, so this is lighter today.');
+      }
+      const daysAway = Math.round((new Date(localIsoDate()) - new Date(past[0].date)) / 864e5);
+      if (daysAway >= 21 && weight > 0) {
+        return plan('break', lighter(ex, weight), same(low), `You last did this ${daysAway} days ago, so start a little lighter.`);
+      }
+      if (working.filter((x) => wholeReps(x.reps) >= top).length >= ex.sets) {
+        if (ex.knee && getCoachMeta().knee !== 'fine') {
+          return plan('hold', weight, same(top), 'Ready for more weight, once you confirm your knee is fine.');
+        }
+        return plan('up', +(weight + ex.step).toFixed(2), same(low), `You reached ${top} reps on every set. Time to go heavier.`);
+      }
+      const first = wholeReps(working[0].reps);
+      if (first && first < low - 1 && weight > 0) {
+        return plan('down', lighter(ex, weight), same(low), 'Last time was too heavy. Go lighter and do clean reps.');
+      }
+      // Stuck: 3 sessions at one weight without more total reps
+      const totals = past.map((p) => {
+        const at = p.sets.filter((x) => kg(x) === weight).slice(0, ex.sets).map((x) => wholeReps(x.reps));
+        return at.length >= ex.sets && at.every(Boolean) ? at.reduce((a, b) => a + b, 0) : 0;
+      });
+      if (weight > 0 && totals.length === 3 && totals.every(Boolean) && Math.max(totals[0], totals[1]) <= totals[2]) {
+        return plan('reset', lighter(ex, weight), same(Math.min(top, low + 2)), 'You were stuck here for 3 sessions. Go lighter, then build back up.');
+      }
+      const reps = same(low).map((_, i) => {
+        const did = working[i] ? wholeReps(working[i].reps) : 0;
+        return did ? Math.min(top, did + 1) : low;
+      });
+      return plan('beat', weight, reps, 'Same weight as last time. Try to get 1 more rep.');
+    }
+
+    function targetReps(ex, setIdx) {
+      const { reps } = getCoachPlan(ex);
+      return reps[Math.min(setIdx, reps.length) - 1];
+    }
+
+    function weightText(ex, weight) {
+      const w = parseFloat(weight) || 0;
+      if (!w) return ex.bodyweight ? 'Body weight' : 'Choose a weight';
+      return `${w} kg${ex.perSide ? ' per side' : ''}`;
+    }
+
+    /** After a set, fix the weight of the sets still to come if it was clearly wrong. */
+    function reviewSet(ex, setIdx) {
+      const plan = getCoachPlan(ex);
+      const d = getSetData(ex, setIdx);
+      const reps = wholeReps(d.reps);
+      const w = parseFloat(d.weight) || 0;
+      const count = getExerciseState(ex).setCount;
+      const setRest = (kg) => {
+        for (let s = setIdx + 1; s <= count; s++) {
+          const n = getSetData(ex, s);
+          if (!n.done && !n.reps) Object.assign(n, { weight: kg ? String(kg) : '', touched: true });
+        }
+      };
+      if (setIdx < count && w > 0 && reps < plan.low - 1) {
+        setRest(lighter(ex, w));
+        return 'That was too heavy. I lowered the next set.';
+      }
+      if (setIdx < count && w > 0 && reps >= plan.top + 3 && !ex.knee && plan.kind !== 'easy') {
+        setRest(+(w + Math.max(ex.step, roundToStep(ex, w * 0.1))).toFixed(2));
+        return 'That was too light. I raised the next set.';
+      }
+      const target = targetReps(ex, setIdx);
+      if (reps > target) return 'Better than the target. Well done.';
+      if (reps === target) return 'Target reached. Well done.';
+      return 'Good set. Keep the same weight.';
     }
 
     /**
@@ -1720,15 +1872,14 @@
      */
     function renderDayTabs() {
       const container = document.getElementById('dayTabs');
-      const todayIdx = new Date().getDay();
-      const todayPlan = WORKOUT_PLAN[todayIdx];
+      const nextIdx = getNextWorkoutIndex();
 
       document.getElementById('todayIndicator').textContent =
-        `Today is ${todayPlan.dayName}: ${todayPlan.title}`;
+        `Next: ${WORKOUT_PLAN[nextIdx].tabLabel}`;
 
       container.innerHTML = WORKOUT_PLAN.map((day) => {
         const isSelected = day.dayIndex === selectedDayIndex;
-        const isToday = day.dayIndex === todayIdx;
+        const isToday = day.dayIndex === nextIdx;
 
         let btnClasses =
           'relative flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all active:scale-95 border ';
@@ -1767,6 +1918,7 @@
     }
 
     function selectDay(dayIndex) {
+      if (dayIndex !== selectedDayIndex) coach.feedback = '';
       selectedDayIndex = dayIndex;
       disarmResetButton();
       renderDayTabs();
@@ -1778,83 +1930,47 @@
      */
     function renderDayContent() {
       const plan = WORKOUT_PLAN[selectedDayIndex];
-      const todayIdx = new Date().getDay();
 
-      document.getElementById('dayBadge').textContent = plan.dayName.toUpperCase();
+      document.getElementById('dayBadge').textContent = plan.tabLabel;
       document.getElementById('dayTitle').textContent = plan.title;
-      document.getElementById('daySubtitle').textContent = plan.subtitle;
+      document.getElementById('daySubtitle').textContent =
+        `${plan.subtitle}. ${getWorkoutsThisWeek()} of ${WEEKLY_TARGET} workouts done this week.`;
 
       const todayPill = document.getElementById('todayPill');
-      if (plan.dayIndex === todayIdx) {
+      if (plan.dayIndex === getNextWorkoutIndex()) {
         todayPill.classList.remove('hidden');
       } else {
         todayPill.classList.add('hidden');
       }
 
-      const progressWrapper = document.getElementById('progressWrapper');
-      const volumeTipBanner = document.getElementById('volumeTipBanner');
-      const resetBtn = document.getElementById('resetChecksBtn');
-      const saveCard = document.getElementById('saveSessionCard');
+      renderCoachStart(plan);
       const listContainer = document.getElementById('exerciseList');
-
-      if (plan.isRestDay) {
-        progressWrapper.classList.add('hidden');
-        volumeTipBanner.classList.add('hidden');
-        resetBtn.classList.add('hidden');
-        saveCard.classList.add('hidden');
-
-        listContainer.innerHTML = `
-          <div class="animate-card rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center shadow-sm">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
-              <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            </div>
-            <h3 class="text-2xl font-extrabold mb-2">Full Recovery Day</h3>
-            <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-              Your muscles grow while you rest—not while you lift. Skip the gym and skip the 100 daily push-ups today so your chest, shoulders, and elbows are 100% charged for Sunday's Push A session.
-            </p>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 text-left">
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
-                <div class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 uppercase">Hydration & Protein</div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Hit your daily protein target and drink plenty of water for muscle repair.</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
-                <div class="text-xs font-extrabold text-sky-600 dark:text-sky-400 uppercase">Light Mobility</div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Gentle walking or light stretching only—keep heart rate and joint stress low.</p>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
-                <div class="text-xs font-extrabold text-amber-600 dark:text-amber-400 uppercase">7–9 Hours Sleep</div>
-                <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Deep sleep drives peak strength recovery for tomorrow's Flat Bench Press.</p>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      progressWrapper.classList.remove('hidden');
-      volumeTipBanner.classList.remove('hidden');
-      resetBtn.classList.remove('hidden');
-      saveCard.classList.remove('hidden');
 
       listContainer.innerHTML = plan.exercises
         .map((ex, idx) => {
           const exState = getExerciseState(ex);
           const activeSetCount = exState.setCount;
+          const lastSets = getLastSets(ex);
+          const unit = ex.perSide ? 'kg/side' : 'kg';
           let setsRowsHtml = '';
           let completedInCard = 0;
 
           for (let s = 1; s <= activeSetCount; s++) {
             const setData = getSetData(ex, s);
             if (setData.done) completedInCard++;
+            const lastSet = lastSets && lastSets.find((x) => x.setNumber === s);
+            const lastReps = lastSet ? wholeReps(lastSet.reps) : 0;
+            const lastText = lastSet
+              ? `Last time: ${lastSet.weight ? `${lastSet.weight} ${unit} × ` : ''}${lastReps ? `${lastReps} reps` : 'reps not recorded'}`
+              : '';
 
             const rowHighlight = setData.done
               ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
               : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700/80';
 
             setsRowsHtml += `
-              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border transition-colors ${rowHighlight}" id="set-row-${ex.id}-${s}">
+              <div class="p-2.5 rounded-xl border transition-colors ${rowHighlight}" id="set-row-${ex.id}-${s}">
+              <div class="flex items-center justify-between gap-2">
                 <!-- Interactive Set Checkbox -->
                 <label class="flex items-center gap-2.5 cursor-pointer select-none min-w-[84px]">
                   <input
@@ -1875,8 +1991,8 @@
                       <input
                         type="number"
                         inputmode="decimal"
-                        step="0.5"
-                        placeholder="0"
+                        step="any"
+                        placeholder="${ex.bodyweight ? '+0' : '0'}"
                         value="${escapeHtml(setData.weight)}"
                         data-field-input="${ex.id}-${s}-weight"
                         oninput="updateSetField('${ex.id}', ${s}, 'weight', this.value)"
@@ -1887,11 +2003,11 @@
                     </div>
                     <button
                       type="button"
-                      onclick="stepSetWeight('${ex.id}', ${s}, 2.5)"
-                      title="Increase weight by 2.5 kg for this and following sets"
+                      onclick="stepSetWeight('${ex.id}', ${s}, ${ex.step})"
+                      title="Increase weight by ${ex.step} kg for this and following sets"
                       class="px-2 py-2 bg-slate-100 hover:bg-emerald-100 dark:bg-slate-900 dark:hover:bg-emerald-950 text-emerald-700 dark:text-emerald-400 font-extrabold text-xs border-l border-slate-200 dark:border-slate-800 active:scale-95 transition"
                     >
-                      +2.5
+                      +${ex.step}
                     </button>
                   </div>
 
@@ -1899,7 +2015,7 @@
                     <input
                       type="text"
                       inputmode="numeric"
-                      placeholder="${escapeHtml(ex.defaultReps)}"
+                      placeholder="${targetReps(ex, s)}"
                       value="${escapeHtml(setData.reps)}"
                       data-field-input="${ex.id}-${s}-reps"
                       oninput="updateSetField('${ex.id}', ${s}, 'reps', this.value)"
@@ -1910,26 +2026,24 @@
                   </div>
                 </div>
               </div>
+              ${lastText ? `<div class="mt-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(lastText)}</div>` : ''}
+              </div>
             `;
           }
 
           const allSetsDone = completedInCard === activeSetCount;
-          const levelUpInfo = getLevelUpRecommendation(ex);
-          const levelUpBannerHtml = levelUpInfo
-            ? `
-              <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700 flex items-center justify-between gap-2">
-                <div class="text-xs font-bold text-emerald-900 dark:text-emerald-200 leading-snug">
-                  🎯 <strong>Ready to Level Up!</strong> You hit ${levelUpInfo.topTargetRep} reps at ${levelUpInfo.lastWeight}kg last time — try <strong>${levelUpInfo.suggestedWeight}kg</strong> today!
-                </div>
-                <button
-                  type="button"
-                  onclick="applySuggestedWeight('${ex.id}', ${levelUpInfo.suggestedWeight})"
-                  class="flex-shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm active:scale-95 transition"
-                >
-                  Set ${levelUpInfo.suggestedWeight}kg
-                </button>
+          const coachPlan = getCoachPlan(ex);
+          const levelUpBannerHtml = `
+              <div class="mt-3 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-700">
+                <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-100">${activeSetCount} sets · ${weightText(ex, coachPlan.weight)} · ${coachPlan.reps.slice(0, coachPlan.sets).join(', ')} reps</div>
+                <div class="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-0.5">${coachPlan.why}</div>
               </div>
-            `
+            `;
+          const noteText = ex.perSide
+            ? `Type the plates on one side. Total with a ${BAR_KG} kg bar: <strong data-total="${ex.id}">${barTotalText(ex)}</strong>`
+            : ex.note || '';
+          const noteHtml = noteText
+            ? `<p class="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">${noteText}</p>`
             : '';
 
           return `
@@ -2011,6 +2125,8 @@
                 </p>
               </div>
 
+              ${noteHtml}
+
               <!-- Set Checkboxes & Inputs -->
               <div class="mt-3 space-y-2">
                 ${setsRowsHtml}
@@ -2019,7 +2135,7 @@
               <!-- Flexible Set Controls (+ Add Set / - Remove Set) -->
               <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Need a 4th or 5th set?
+                  Rest ${formatClock(ex.rest)} between sets
                 </span>
                 <div class="flex items-center gap-1.5">
                   <button
@@ -2063,31 +2179,107 @@
       const ex = findExerciseById(exerciseId);
       if (!ex) return;
       const setData = getSetData(ex, setIdx);
+
+      if (isChecked && !wholeReps(setData.reps)) {
+        const row = document.getElementById(`set-row-${exerciseId}-${setIdx}`);
+        row.querySelector('input[type="checkbox"]').checked = false;
+        row.querySelector(`[data-field-input="${exerciseId}-${setIdx}-reps"]`).focus();
+        showToast(`Type how many reps you did for set ${setIdx} first`);
+        return;
+      }
+
       setData.done = isChecked;
+      const feedback = isChecked ? reviewSet(ex, setIdx) : '';
       saveState();
       renderDayContent();
-
       if (isChecked) {
-        showToast(`Set ${setIdx} checked off!`);
+        startRestTimer(ex.rest);
+        showToast(feedback);
       }
+    }
+
+    /**
+     * REST TIMER
+     */
+    let restEndsAt = 0;
+    let restInterval = null;
+    let audioCtx = null;
+
+    function formatClock(sec) {
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function startRestTimer(seconds) {
+      try {
+        // Sound is only allowed after a tap, so it is prepared here.
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.resume();
+      } catch (e) {
+        audioCtx = null;
+      }
+      restEndsAt = Date.now() + seconds * 1000;
+      if (!coach.open) document.getElementById('restTimer').classList.remove('hidden');
+      document.body.classList.replace('pb-28', 'pb-48');
+      clearInterval(restInterval);
+      restInterval = setInterval(tickRestTimer, 250);
+      tickRestTimer();
+    }
+
+    function tickRestTimer() {
+      const left = Math.ceil((restEndsAt - Date.now()) / 1000);
+      if (left > 0) {
+        document.getElementById('restTimerText').textContent = formatClock(left);
+        const big = document.getElementById('coachClock');
+        if (big) big.textContent = formatClock(left);
+        return;
+      }
+      stopRestTimer();
+      if (coach.open) coachGo();
+      showToast('Rest finished. Start your next set.');
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      if (audioCtx) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.2;
+        osc.frequency.value = 880;
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      }
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      restEndsAt = 0;
+      document.getElementById('restTimer').classList.add('hidden');
+      document.body.classList.replace('pb-48', 'pb-28');
+    }
+
+    function barTotalText(ex) {
+      const w = parseFloat(getSetData(ex, 1).weight) || 0;
+      return w > 0 ? `${w * 2 + BAR_KG} kg` : 'enter a weight';
     }
 
     function updateSetField(exerciseId, setIdx, field, value) {
       const ex = findExerciseById(exerciseId);
       if (!ex) return;
       const exState = getExerciseState(ex);
-      const setData = getSetData(ex, setIdx);
+      const edited = getSetData(ex, setIdx);
+      edited[field] = value;
+      if (field === 'weight') edited.touched = true;
 
-      // Update the edited set and cascade downward to all sets after it
-      setData[field] = value;
-
-      for (let s = setIdx + 1; s <= exState.setCount; s++) {
-        const targetSet = getSetData(ex, s);
-        targetSet[field] = value;
-        const inputEl = document.querySelector(`[data-field-input="${exerciseId}-${s}-${field}"]`);
-        if (inputEl) {
-          inputEl.value = value;
+      // Weight also fills the later sets that are not done yet. Reps never do.
+      if (field === 'weight') {
+        for (let s = setIdx + 1; s <= exState.setCount; s++) {
+          const targetSet = getSetData(ex, s);
+          if (targetSet.done || targetSet.reps) continue;
+          targetSet.weight = value;
+          targetSet.touched = true;
+          const inputEl = document.querySelector(`[data-field-input="${exerciseId}-${s}-weight"]`);
+          if (inputEl) inputEl.value = value;
         }
+        const totalEl = document.querySelector(`[data-total="${exerciseId}"]`);
+        if (totalEl) totalEl.textContent = barTotalText(ex);
       }
 
       saveState();
@@ -2109,15 +2301,9 @@
       showToast(`Set ${setIdx}+ updated to ${nextVal} kg`);
     }
 
-    function applySuggestedWeight(exerciseId, newWeight) {
-      updateSetField(exerciseId, 1, 'weight', String(newWeight));
-      renderDayContent();
-      showToast(`Updated all sets to ${newWeight}kg — crush it!`);
-    }
-
     function updateProgressBar() {
       const plan = WORKOUT_PLAN[selectedDayIndex];
-      if (!plan || plan.isRestDay) return;
+      if (!plan) return;
 
       let totalSets = 0;
       let doneSets = 0;
@@ -2148,39 +2334,46 @@
 
       [...workoutHistory].reverse().forEach((session) => {
         totalSets += session.totalSets || 0;
-        totalVolume += session.totalVolume || 0;
+        totalVolume += sessionVolume(session);
 
         (session.exercises || []).forEach((ex) => {
           let sessionBestWeight = 0;
           let sessionBestReps = '';
           (ex.sets || []).forEach((s) => {
             const w = parseFloat(s.weight) || 0;
-            if (w > sessionBestWeight) {
+            if (w > sessionBestWeight || (w === sessionBestWeight && wholeReps(s.reps) > wholeReps(sessionBestReps))) {
               sessionBestWeight = w;
               sessionBestReps = s.reps || '';
             }
           });
 
           if (sessionBestWeight > 0) {
-            if (!prMap[ex.name]) {
-              prMap[ex.name] = {
-                name: ex.name,
+            const key = exerciseKey(ex);
+            const match = findPlanMatch(ex);
+            const pr = prMap[key];
+            if (!pr) {
+              prMap[key] = {
+                name: match ? match.name : ex.name,
+                unit: unitFor(ex),
                 firstWeight: sessionBestWeight,
+                firstReps: wholeReps(sessionBestReps),
                 bestWeight: sessionBestWeight,
                 bestReps: sessionBestReps,
                 lastDate: session.displayDate,
               };
-            } else {
-              if (sessionBestWeight >= prMap[ex.name].bestWeight) {
-                prMap[ex.name].bestWeight = sessionBestWeight;
-                prMap[ex.name].bestReps = sessionBestReps;
-                prMap[ex.name].lastDate = session.displayDate;
-              }
+            } else if (
+              sessionBestWeight > pr.bestWeight ||
+              (sessionBestWeight === pr.bestWeight && wholeReps(sessionBestReps) > wholeReps(pr.bestReps))
+            ) {
+              pr.bestWeight = sessionBestWeight;
+              pr.bestReps = sessionBestReps;
+              pr.lastDate = session.displayDate;
             }
           }
         });
       });
 
+      renderBodyCard();
       document.getElementById('statTotalWorkouts').textContent = totalWorkouts;
       document.getElementById('statTotalSets').textContent = totalSets;
       document.getElementById('statTotalVolume').textContent = `${totalVolume.toLocaleString()} kg`;
@@ -2197,20 +2390,23 @@
         prContainer.innerHTML = prItems
           .map((item) => {
             const gain = +(item.bestWeight - item.firstWeight).toFixed(2);
+            const repGain = item.firstReps ? wholeReps(item.bestReps) - item.firstReps : 0;
             const gainBadge =
               gain > 0
-                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">+${gain} kg</span>`
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">+${gain} ${item.unit}</span>`
+                : repGain > 0
+                ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">+${repGain} reps</span>`
                 : `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">Baseline</span>`;
 
             return `
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-2">
                 <div>
                   <div class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(item.name)}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Best set: ${item.bestWeight} kg × ${escapeHtml(item.bestReps)} reps (${escapeHtml(item.lastDate)})</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Best set: ${item.bestWeight} ${item.unit} × ${escapeHtml(item.bestReps)} reps (${escapeHtml(item.lastDate)})</div>
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
                   ${gainBadge}
-                  <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${item.bestWeight} kg</span>
+                  <span class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${item.bestWeight} ${item.unit}</span>
                 </div>
               </div>
             `;
@@ -2231,7 +2427,7 @@
             const exSummary = (session.exercises || [])
               .map((ex) => {
                 const setsStr = (ex.sets || [])
-                  .map((s) => `S${s.setNumber}: ${s.weight}kg×${s.reps}`)
+                  .map((s) => `S${s.setNumber}: ${s.weight ? `${s.weight} ${unitFor(ex)} × ` : ''}${s.reps}`)
                   .join(', ');
                 return `<div class="text-[11px] text-slate-600 dark:text-slate-300"><strong class="text-slate-800 dark:text-slate-100">${escapeHtml(ex.name)}:</strong> ${escapeHtml(setsStr)}</div>`;
               })
@@ -2246,7 +2442,7 @@
                   </div>
                   <div class="text-right text-xs font-bold text-slate-500 dark:text-slate-400">
                     <div>${session.totalSets} sets</div>
-                    <div>${(session.totalVolume || 0).toLocaleString()} kg</div>
+                    <div>${sessionVolume(session).toLocaleString()} kg</div>
                   </div>
                 </summary>
                 <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 space-y-1.5">
@@ -2257,6 +2453,350 @@
           })
           .join('');
       }
+    }
+
+    /**
+     * COACHED WORKOUT: one step on screen at a time
+     */
+    const coach = { open: false, resting: false, feedback: '', exId: null, setIdx: 0, weight: 0, reps: 0 };
+    let wakeLock = null;
+
+    function workoutMinutes(plan) {
+      let sec = 0;
+      plan.exercises.forEach((ex) => {
+        sec += getExerciseState(ex).setCount * (45 + ex.rest) + (needsWarmup(ex) ? 120 : 30);
+      });
+      return Math.round(sec / 300) * 5;
+    }
+
+    function renderCoachStart(plan) {
+      const sets = plan.exercises.reduce((n, ex) => n + getExerciseState(ex).setCount, 0);
+      const started = plan.exercises.some((ex) => Object.values(getExerciseState(ex).sets).some((d) => d.done));
+      document.getElementById('startCoachBtn').textContent = started ? 'Continue workout' : 'Start workout';
+      document.getElementById('coachPlanText').textContent =
+        `${isEasyWeek() ? 'Easy week. ' : ''}${plan.exercises.length} exercises, ${sets} sets, about ${workoutMinutes(plan)} minutes. The app tells you what to do at each step.`;
+    }
+
+    function needsWarmup(ex) {
+      return ex.rest >= 120 && !ex.bodyweight;
+    }
+
+    async function keepScreenOn() {
+      try {
+        if (coach.open && navigator.wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+      } catch (e) {
+        wakeLock = null;
+      }
+    }
+
+    function openCoach() {
+      coach.open = true;
+      coach.resting = restEndsAt > Date.now() && Boolean(coach.feedback);
+      if (!coach.resting) stopRestTimer();
+      document.getElementById('restTimer').classList.add('hidden');
+      document.getElementById('coachView').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      keepScreenOn();
+      renderCoach();
+    }
+
+    function closeCoach() {
+      if (!coach.open) return;
+      coach.open = false;
+      document.getElementById('coachView').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if (wakeLock) wakeLock.release().catch(() => {});
+      wakeLock = null;
+      if (restEndsAt > Date.now()) document.getElementById('restTimer').classList.remove('hidden');
+      renderDayContent();
+    }
+
+    /** First unfinished set, with "do later" exercises at the end. */
+    function getCoachStep() {
+      const { skipped, later } = getCoachMeta();
+      const list = WORKOUT_PLAN[selectedDayIndex].exercises.filter((ex) => !skipped.includes(ex.id));
+      const order = [
+        ...list.filter((ex) => !later.includes(ex.id)),
+        ...later.map((id) => list.find((ex) => ex.id === id)).filter(Boolean),
+      ];
+      for (const ex of order) {
+        const count = getExerciseState(ex).setCount;
+        for (let s = 1; s <= count; s++) if (!getSetData(ex, s).done) return { ex, setIdx: s, count };
+      }
+      return null;
+    }
+
+    const BTN_MAIN = 'w-full px-5 py-4 rounded-2xl text-lg font-extrabold bg-emerald-600 text-white active:scale-95 transition';
+    const BTN_SIDE = 'flex-1 px-3 py-3 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 active:scale-95 transition';
+
+    function coachFrame(inner, footer) {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      let total = 0;
+      let done = 0;
+      plan.exercises.forEach((ex) => {
+        const n = getExerciseState(ex).setCount;
+        total += n;
+        for (let s = 1; s <= n; s++) if (getSetData(ex, s).done) done += 1;
+      });
+      document.getElementById('coachBody').innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div class="text-sm font-bold text-slate-600 dark:text-slate-400">${plan.tabLabel} · ${done} of ${total} sets done</div>
+          <button type="button" onclick="closeCoach()" class="px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200">See list</button>
+        </div>
+        <div class="mt-3 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500" style="width:${total ? (done / total) * 100 : 0}%"></div></div>
+        <div class="flex-1 flex flex-col justify-center py-5">${inner}</div>
+        <div class="space-y-3">${footer}</div>`;
+      document.getElementById('coachView').scrollTop = 0;
+    }
+
+    function stepperHtml(field, label, value) {
+      const btn = 'w-14 h-14 rounded-2xl text-2xl font-extrabold bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white active:scale-95 transition flex-shrink-0';
+      return `
+        <div class="mt-4">
+          <div class="text-sm font-bold text-slate-600 dark:text-slate-400 text-center">${label}</div>
+          <div class="mt-1.5 flex items-center justify-center gap-3">
+            <button type="button" aria-label="Less" class="${btn}" onclick="coachStep('${field}', -1)">−</button>
+            <input id="coach-${field}" type="number" inputmode="decimal" step="any" value="${value || ''}" placeholder="0" aria-label="${label}"
+              oninput="coach.${field} = parseFloat(this.value) || 0; coachTotal()"
+              class="w-28 h-14 rounded-2xl text-center text-2xl font-extrabold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 select-text" />
+            <button type="button" aria-label="More" class="${btn}" onclick="coachStep('${field}', 1)">+</button>
+          </div>
+        </div>`;
+    }
+
+    function coachStep(field, dir) {
+      const ex = findExerciseById(coach.exId);
+      const size = field === 'weight' ? ex.step : 1;
+      coach[field] = Math.max(0, +(coach[field] + dir * size).toFixed(2));
+      document.getElementById(`coach-${field}`).value = coach[field] || '';
+      coachTotal();
+    }
+
+    function coachTotal() {
+      const el = document.getElementById('coachTotal');
+      if (el) el.textContent = coach.weight ? `Total with a ${BAR_KG} kg bar: ${coach.weight * 2 + BAR_KG} kg` : '';
+    }
+
+    function renderCoach() {
+      const plan = WORKOUT_PLAN[selectedDayIndex];
+      const meta = getCoachMeta();
+      const step = getCoachStep();
+      const big = 'text-2xl font-extrabold text-center text-slate-900 dark:text-white';
+      const text = 'mt-2 text-base text-center text-slate-700 dark:text-slate-300 leading-relaxed';
+
+      if (!step) return renderCoachEnd(plan);
+
+      if (plan.exercises.some((ex) => ex.knee) && !meta.knee) {
+        coachFrame(
+          `<h2 class="${big}">How was your knee the morning after your last leg workout?</h2>
+           <p class="${text}">This decides whether you go heavier today.</p>`,
+          `<button type="button" class="${BTN_MAIN}" onclick="setKnee('fine')">Fine</button>
+           <button type="button" class="${BTN_MAIN.replace('bg-emerald-600', 'bg-slate-700')}" onclick="setKnee('sore')">Sore or painful</button>`
+        );
+        return;
+      }
+
+      const { ex, setIdx, count } = step;
+      const target = targetReps(ex, setIdx);
+      const d = getSetData(ex, setIdx);
+
+      if (coach.resting) {
+        coachFrame(
+          `<p class="text-lg font-bold text-center text-emerald-700 dark:text-emerald-300">${coach.feedback}</p>
+           <div class="mt-6 text-sm font-bold text-center text-slate-600 dark:text-slate-400">Rest</div>
+           <div id="coachClock" class="text-7xl font-extrabold text-center tabular-nums text-slate-900 dark:text-white">0:00</div>
+           <div class="mt-6 text-sm font-bold text-center text-slate-600 dark:text-slate-400">Next</div>
+           <div class="${big} mt-1">${ex.name}</div>
+           <p class="${text}">Set ${setIdx} of ${count}: ${weightText(ex, d.weight)}, ${target} reps</p>`,
+          `<button type="button" class="${BTN_MAIN}" onclick="stopRestTimer(); coachGo()">I'm ready</button>
+           <div class="flex"><button type="button" class="${BTN_SIDE}" onclick="restEndsAt += 30000; tickRestTimer()">Rest 30 seconds more</button></div>`
+        );
+        tickRestTimer();
+        return;
+      }
+
+      const picture = `<div class="mx-auto w-full max-w-[260px] h-36 rounded-2xl bg-slate-900 border border-slate-800 p-2">${MACHINE_SVGS[ex.machineGuide.svgKey] || ''}</div>`;
+      const w = parseFloat(d.weight) || 0;
+
+      if (setIdx === 1 && needsWarmup(ex) && !meta.warmed.includes(ex.id)) {
+        const half = roundToStep(ex, w * 0.5);
+        const most = roundToStep(ex, w * 0.75);
+        const lines = ex.perSide
+          ? ['10 reps with the empty bar', w ? `5 reps with ${half} kg per side` : '5 reps with a light weight']
+          : w
+            ? [`10 reps with ${half} kg`, `5 reps with ${most} kg`]
+            : ['10 reps with a very light weight', '5 reps with a little more'];
+        coachFrame(
+          `${picture}<h2 class="${big} mt-5">Warm up: ${ex.name}</h2>
+           <p class="${text}">1. ${lines[0]}<br />2. ${lines[1]}</p>
+           <p class="${text}">These should feel easy. They are not counted.</p>`,
+          `<button type="button" class="${BTN_MAIN}" onclick="coachWarmed('${ex.id}')">Warm-up done</button>${coachSideButtons(ex)}`
+        );
+        return;
+      }
+
+      coach.exId = ex.id;
+      coach.setIdx = setIdx;
+      coach.weight = w;
+      coach.reps = target;
+      const cp = getCoachPlan(ex);
+      coachFrame(
+        `${picture}
+         <h2 class="${big} mt-4">${ex.name}</h2>
+         <p class="mt-1 text-sm font-bold text-center text-slate-600 dark:text-slate-400">Set ${setIdx} of ${count}</p>
+         <p class="mt-3 text-3xl font-extrabold text-center text-emerald-700 dark:text-emerald-300">${w || ex.bodyweight ? `${weightText(ex, w)} × ${target} reps` : `Choose a weight, ${target} reps`}</p>
+         <p class="${text}">${setIdx === 1 ? cp.why : 'Stop when you could do only 1–2 more good reps.'}</p>
+         <p class="mt-2 text-sm text-center text-slate-600 dark:text-slate-400">${ex.cue}</p>
+         ${stepperHtml('weight', ex.perSide ? 'Weight on one side (kg)' : ex.bodyweight ? 'Extra weight (kg)' : 'Weight (kg)', w)}
+         ${ex.perSide ? '<p id="coachTotal" class="mt-1.5 text-sm font-semibold text-center text-slate-600 dark:text-slate-400"></p>' : ''}
+         ${stepperHtml('reps', 'After the set: how many reps did you do?', target)}`,
+        `<button type="button" class="${BTN_MAIN}" onclick="coachSetDone()">Set done</button>${coachSideButtons(ex)}
+         <p class="text-xs text-center text-slate-600 dark:text-slate-400">If your gym doesn't have this weight, use the nearest one and change the number. Sharp pain? Stop and skip.</p>`
+      );
+      coachTotal();
+    }
+
+    function coachSideButtons(ex) {
+      return `<div class="flex gap-3">
+        <button type="button" class="${BTN_SIDE}" onclick="coachMove('later', '${ex.id}')">Machine busy: do later</button>
+        <button type="button" class="${BTN_SIDE}" onclick="coachMove('skipped', '${ex.id}')">Skip today</button>
+      </div>`;
+    }
+
+    function setKnee(answer) {
+      getCoachMeta().knee = answer;
+      saveState();
+      renderCoach();
+      if (answer === 'sore') showToast('Lighter leg work today. If it keeps hurting, see a physiotherapist.');
+    }
+
+    function coachWarmed(id) {
+      getCoachMeta().warmed.push(id);
+      saveState();
+      renderCoach();
+    }
+
+    function coachMove(list, id) {
+      const meta = getCoachMeta();
+      meta.later = meta.later.filter((x) => x !== id);
+      meta[list].push(id);
+      saveState();
+      renderCoach();
+    }
+
+    function coachSetDone() {
+      const ex = findExerciseById(coach.exId);
+      const reps = Math.round(coach.reps);
+      if (!coach.weight && !ex.bodyweight) return showToast('Enter the weight you used');
+      if (!reps) return showToast('Enter how many reps you did');
+      updateSetField(ex.id, coach.setIdx, 'weight', coach.weight ? String(coach.weight) : '');
+      const d = getSetData(ex, coach.setIdx);
+      d.reps = String(reps);
+      d.done = true;
+      coach.feedback = reviewSet(ex, coach.setIdx);
+      saveState();
+      coach.resting = Boolean(getCoachStep());
+      if (coach.resting) startRestTimer(ex.rest);
+      renderCoach();
+    }
+
+    function coachGo() {
+      coach.resting = false;
+      restEndsAt = 0;
+      renderCoach();
+    }
+
+    function renderCoachEnd(plan) {
+      const rows = plan.exercises.map((ex) => {
+        const done = Object.values(getExerciseState(ex).sets).filter((d) => d.done);
+        if (!done.length) return { ex, note: 'Skipped' };
+        const last = getLastSets(ex);
+        if (!last) return { ex, note: 'First record' };
+        const max = (sets) => Math.max(...sets.map((x) => parseFloat(x.weight) || 0));
+        const sum = (sets) => sets.reduce((n, x) => n + wholeReps(x.reps), 0);
+        const a = max(done);
+        const b = max(last);
+        const n = Math.min(done.length, last.length);
+        const diff = sum(done.slice(0, n)) - sum(last.slice(0, n));
+        if (a > b) return { ex, up: true, note: `+${+(a - b).toFixed(2)} kg` };
+        if (a === b && diff > 0 && last.every((x) => wholeReps(x.reps))) return { ex, up: true, note: `+${diff} rep${diff > 1 ? 's' : ''}` };
+        return { ex, note: 'Done' };
+      });
+      const better = rows.filter((x) => x.up).length;
+      coachFrame(
+        `<h2 class="text-3xl font-extrabold text-center text-slate-900 dark:text-white">Workout finished</h2>
+         <p class="mt-2 text-base text-center text-slate-700 dark:text-slate-300">${better ? `You improved on ${better} exercise${better > 1 ? 's' : ''}.` : 'Your targets for next time are based on today.'}</p>
+         <div class="mt-5 divide-y divide-slate-200 dark:divide-slate-800">${rows
+           .map((x) => `<div class="py-2.5 flex justify-between gap-3 text-sm"><span class="text-slate-700 dark:text-slate-300">${x.ex.name}</span><strong class="flex-shrink-0 ${x.up ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-400'}">${x.note}</strong></div>`)
+           .join('')}</div>`,
+        `<button type="button" class="${BTN_MAIN}" onclick="finishAndSaveSession()">Save workout</button>`
+      );
+    }
+
+    /**
+     * BODY WEIGHT & WAIST
+     */
+    function loadBodyLog() {
+      try {
+        return JSON.parse(localStorage.getItem(BODY_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBodyEntry() {
+      const read = (id) => parseFloat(document.getElementById(id).value) || 0;
+      const weight = read('bodyWeightInput');
+      const waist = read('bodyWaistInput');
+      if (!weight && !waist) {
+        showToast('Enter your weight or waist first');
+        return;
+      }
+      if ((weight && (weight < 30 || weight > 250)) || (waist && (waist < 40 || waist > 200))) {
+        showToast('Please check the numbers: weight in kg, waist in cm');
+        return;
+      }
+      const date = localIsoDate();
+      const old = bodyLog.find((b) => b.date === date) || {};
+      bodyLog = bodyLog.filter((b) => b.date !== date);
+      bodyLog.unshift({ date, weight: weight || old.weight || 0, waist: waist || old.waist || 0 });
+      try {
+        localStorage.setItem(BODY_KEY, JSON.stringify(bodyLog));
+        showToast('Saved');
+      } catch (e) {
+        showToast('Could not save on this phone');
+      }
+      document.getElementById('bodyWeightInput').value = '';
+      document.getElementById('bodyWaistInput').value = '';
+      renderBodyCard();
+    }
+
+    function getBodyStatus() {
+      const days = (a, b) => Math.round((new Date(a) - new Date(b)) / 864e5);
+      const list = bodyLog.filter((b) => b.weight);
+      if (!list.length) return 'Goal: lose 0.3–0.5 kg a week, with waist under 90 cm.';
+      const now = list[0];
+      const recent = list.filter((b) => days(now.date, b.date) <= 35);
+      const first = recent[recent.length - 1];
+      const span = days(now.date, first.date);
+      if (span < 14) return 'Your weekly trend shows after 2 weeks of entries. Goal: lose 0.3–0.5 kg a week, with waist under 90 cm.';
+      const rate = ((now.weight - first.weight) / span) * 7;
+      const text = `${rate > 0 ? '+' : ''}${rate.toFixed(1)} kg a week`;
+      if (rate < -0.6) return `${text}. This is faster than planned, so eat a little more to protect your muscle.`;
+      if (rate <= -0.25) return `${text}. On target.`;
+      return `${text}. Slower than the 0.3–0.5 kg target. If your waist isn't shrinking either, cut a little more.`;
+    }
+
+    function renderBodyCard() {
+      document.getElementById('bodyStatus').textContent = getBodyStatus();
+      document.getElementById('bodyList').innerHTML = bodyLog
+        .slice(0, 8)
+        .map((b) => {
+          const d = new Date(`${b.date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+          const nums = [b.weight ? `${b.weight} kg` : '', b.waist ? `${b.waist} cm` : ''].filter(Boolean).join(' · ');
+          return `<div class="py-2 flex justify-between text-xs"><span class="text-slate-500 dark:text-slate-400">${d}</span><strong>${escapeHtml(nums)}</strong></div>`;
+        })
+        .join('');
     }
 
     function buildCsvRows() {
@@ -2303,7 +2843,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `gym-workout-log-${new Date().toISOString().split('T')[0]}.csv`;
+      link.download = `gym-workout-log-${localIsoDate()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2343,7 +2883,7 @@
       isResetArmed = false;
       clearTimeout(resetConfirmTimeout);
       const btn = document.getElementById('resetChecksBtn');
-      btn.textContent = 'Reset Checkboxes';
+      btn.textContent = 'Clear ticks';
       btn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600');
     }
 
@@ -2369,7 +2909,7 @@
       saveState();
       disarmResetButton();
       renderDayContent();
-      showToast('Checkboxes cleared! Previous weights kept for reference.');
+      showToast('Boxes cleared. Your numbers are kept.');
     }
 
     /**
@@ -2384,11 +2924,9 @@
       });
 
       let lines = [];
-      lines.push(`🏋️ *${plan.dayName.toUpperCase()} — ${plan.title}* (${dateStr})`);
+      lines.push(`🏋️ *${plan.title}* (${dateStr})`);
 
-      if (plan.isRestDay) {
-        lines.push(`😴 Full Rest & Recovery Day — Ready for Sunday Push A!`);
-      } else {
+      {
         plan.exercises.forEach((ex, idx) => {
           const exState = getExerciseState(ex);
           let setSummaries = [];
@@ -2397,7 +2935,7 @@
           for (let s = 1; s <= exState.setCount; s++) {
             const d = getSetData(ex, s);
             if (d.done) anyDone = true;
-            const wText = d.weight ? `${d.weight}kg` : '-';
+            const wText = d.weight ? `${d.weight}${ex.perSide ? 'kg/side' : 'kg'}` : '-';
             const rText = d.reps ? `${d.reps}` : d.placeholderReps;
             const checkMark = d.done ? '✅' : '⬜';
             setSummaries.push(`${checkMark} S${s}: ${wText} × ${rText}`);
@@ -2469,13 +3007,8 @@
      */
     function finishAndSaveSession() {
       const plan = WORKOUT_PLAN[selectedDayIndex];
-      if (plan.isRestDay) {
-        showToast('Saturday is a Rest Day — nothing to log!');
-        return;
-      }
-
       const now = new Date();
-      const isoDate = now.toISOString().split('T')[0];
+      const isoDate = localIsoDate(now);
       const displayDate = now.toLocaleDateString('en-GB', {
         weekday: 'short',
         day: 'numeric',
@@ -2485,7 +3018,6 @@
 
       const loggedExercises = [];
       let totalSetsCompleted = 0;
-      let totalVolumeKg = 0;
 
       plan.exercises.forEach((ex) => {
         const exState = getExerciseState(ex);
@@ -2494,9 +3026,11 @@
         for (let s = 1; s <= exState.setCount; s++) {
           const d = getSetData(ex, s);
           const wNum = parseFloat(d.weight) || 0;
-          const rNum = parseInt(d.reps, 10) || 0;
+          const rNum = wholeReps(d.reps);
 
-          if (d.done || wNum > 0 || d.reps !== '') {
+          // Typed reps count as a finished set, even if the box was not ticked.
+          if (rNum) d.done = true;
+          if (d.done) {
             setsLogged.push({
               setNumber: s,
               weight: wNum,
@@ -2504,10 +3038,7 @@
               numericReps: rNum,
               done: d.done,
             });
-            if (d.done) {
-              totalSetsCompleted += 1;
-              totalVolumeKg += wNum * (rNum || 10);
-            }
+            totalSetsCompleted += 1;
           }
         }
 
@@ -2521,7 +3052,7 @@
       });
 
       if (loggedExercises.length === 0) {
-        showToast('Enter weights or check off at least 1 set first!');
+        showToast('Type your reps for at least 1 set first');
         return;
       }
 
@@ -2529,12 +3060,14 @@
         id: Date.now().toString(),
         isoDate,
         displayDate,
-        dayName: plan.dayName,
+        dayName: now.toLocaleDateString('en-GB', { weekday: 'long' }),
+        workoutKey: plan.key,
+        easy: isEasyWeek(),
         title: plan.title,
         totalSets: totalSetsCompleted,
-        totalVolume: Math.round(totalVolumeKg),
         exercises: loggedExercises,
       };
+      entry.totalVolume = sessionVolume(entry);
 
       workoutHistory.unshift(entry);
       saveHistory();
@@ -2558,19 +3091,29 @@
         pushRowsToGoogleSheets(rowsToPush, true);
       }
 
-      plan.exercises.forEach((ex) => {
-        const exState = getExerciseState(ex);
-        for (let s = 1; s <= exState.setCount; s++) {
-          getSetData(ex, s).done = false;
-        }
-      });
+      // This workout is finished. Next time, rows start from the last saved weights with empty reps.
+      WORKOUT_PLAN.forEach((day) =>
+        day.exercises.forEach((ex) => {
+          const st = appState[ex.id];
+          if (!st) return;
+          if (day === plan) {
+            const kept = Object.values(st.sets)[0] || {};
+            appState[ex.id] = { sets: getLastSets(ex) ? {} : { 1: { ...kept, done: false, reps: '' } } };
+          }
+        })
+      );
+      delete appState.coachMeta;
+      selectedDayIndex = getNextWorkoutIndex();
+      stopRestTimer();
+      closeCoach();
       saveState();
+      renderDayTabs();
       renderDayContent();
 
       showToast(
         sheetsWebhookUrl
-          ? 'Workout saved & synced to Google Sheets!'
-          : 'Workout saved to History! Checkboxes reset for next week.'
+          ? `Saved and sent to Google Sheets. Next: ${WORKOUT_PLAN[selectedDayIndex].tabLabel}`
+          : `Saved. Next: ${WORKOUT_PLAN[selectedDayIndex].tabLabel}`
       );
       switchMainTab('analytics');
     }
@@ -2698,6 +3241,17 @@
       document.getElementById('resetChecksBtn').addEventListener('click', handleResetCheckboxes);
       document.getElementById('copyWhatsappBtn').addEventListener('click', exportWorkoutForWhatsApp);
       document.getElementById('saveSessionBtn').addEventListener('click', finishAndSaveSession);
+
+      document.getElementById('startCoachBtn').addEventListener('click', openCoach);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) keepScreenOn();
+      });
+      document.getElementById('saveBodyBtn').addEventListener('click', saveBodyEntry);
+      document.getElementById('restSkipBtn').addEventListener('click', stopRestTimer);
+      document.getElementById('restAddBtn').addEventListener('click', () => {
+        restEndsAt += 30000;
+        tickRestTimer();
+      });
 
       // Bottom navigation tabs
       document.getElementById('navWorkoutBtn').addEventListener('click', () => switchMainTab('workout'));
