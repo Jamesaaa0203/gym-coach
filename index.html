@@ -1707,8 +1707,8 @@
       if (daysAway >= 21 && weight > 0) {
         return plan('break', lighter(ex, weight), same(low), `You last did this ${daysAway} days ago, so start a little lighter.`);
       }
-      // Three full sets are enough to go up, so records from before the 4th set still count.
-      if (working.filter((x) => wholeReps(x.reps) >= top).length >= Math.min(ex.sets, Math.max(3, last.length))) {
+      // At least 3 sets at the working weight, all with full reps. Lighter warm-up sets are not counted.
+      if (working.length >= Math.min(3, ex.sets) && working.slice(0, ex.sets).every((x) => wholeReps(x.reps) >= top)) {
         if (ex.knee && getCoachMeta().knee !== 'fine') {
           return plan('hold', weight, same(top), 'Ready for more weight, once you confirm your knee is fine.');
         }
