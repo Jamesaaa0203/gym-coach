@@ -832,9 +832,9 @@
         <svg viewBox="0 0 260 150" class="w-full h-full">
           <rect x="78" y="16" width="12" height="112" rx="4" fill="#64748b"/><rect x="90" y="24" width="9" height="56" rx="4" fill="#475569"/><rect x="92" y="54" width="52" height="8" rx="4" fill="#10b981"/><circle cx="112" cy="18" r="9" fill="#e2e8f0"/><line x1="112" y1="32" x2="112" y2="80" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/><path d="M 114 82 L 158 78 L 162 112" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M 184 108 L 184 76" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="184,68 179,78 189,78" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">CAPTAIN'S CHAIR LEG RAISES</text>
         </svg>`,
-      backExtension: `
+      gluteBridge: `
         <svg viewBox="0 0 260 150" class="w-full h-full">
-          <line x1="70" y1="126" x2="190" y2="126" stroke="#64748b" stroke-width="6" stroke-linecap="round"/><line x1="112" y1="126" x2="132" y2="82" stroke="#64748b" stroke-width="7"/><rect x="116" y="72" width="34" height="13" rx="5" fill="#10b981" transform="rotate(-38 133 78)"/><line x1="78" y1="112" x2="134" y2="68" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><line x1="134" y1="68" x2="178" y2="34" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/><circle cx="191" cy="24" r="9" fill="#e2e8f0"/><circle cx="74" cy="104" r="7" fill="#fbbf24"/><path d="M 192 84 Q 208 66 206 46" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><polygon points="205,38 200,48 211,48" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">BACK EXTENSION (STOP WHEN STRAIGHT)</text>
+          <line x1="35" y1="122" x2="215" y2="122" stroke="#10b981" stroke-width="6" stroke-linecap="round"/><line x1="72" y1="111" x2="128" y2="80" stroke="#e2e8f0" stroke-width="11" stroke-linecap="round"/><line x1="128" y1="80" x2="174" y2="56" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/><line x1="174" y1="56" x2="180" y2="113" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/><line x1="180" y1="114" x2="196" y2="114" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><line x1="76" y1="114" x2="118" y2="114" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/><circle cx="55" cy="108" r="9" fill="#e2e8f0"/><line x1="128" y1="58" x2="128" y2="36" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><polygon points="128,24 120,38 136,38" fill="#fbbf24"/><text x="130" y="143" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">GLUTE BRIDGE (LIFT HIPS, SQUEEZE)</text>
         </svg>`,
       hackSquat: `
         <svg viewBox="0 0 260 150" class="w-full h-full">
@@ -1122,27 +1122,10 @@
             }
           },
           {
-            id: "la-rdl",
-            name: "Dumbbell Romanian Deadlift",
-            targetText: "3 sets × 8–12 reps",
-            sets: 3,
-            defaultReps: "8-12",
-            step: 1,
-            rest: 150,
-            note: "Log the weight of one dumbbell.",
-            cue: "Soft knees, push your hips straight back, and keep the dumbbells close to your legs. Stop when your hamstrings feel tight.",
-            machineGuide: {
-              svgKey: "rdl",
-              caption: "Romanian Deadlift with Dumbbells",
-              spotText: "Take a pair of dumbbells from the rack and stand in an open space.",
-              safetyCue: "Keep your back flat. If it starts to round, stop lowering there."
-            }
-          },
-          {
             id: "tue-3",
             name: "Seated Leg Curl Machine (Hamstrings)",
-            targetText: "3 sets × 10–12 reps",
-            sets: 3,
+            targetText: "4 sets × 10–12 reps",
+            sets: 4,
             defaultReps: "10-12",
             step: 2.5,
             rest: 90,
@@ -1353,23 +1336,6 @@
             }
           },
           {
-            id: "lb-back",
-            name: "Back Extension",
-            targetText: "3 sets × 12–15 reps",
-            sets: 3,
-            defaultReps: "12-15",
-            step: 2.5,
-            rest: 90,
-            bodyweight: true,
-            cue: "Bend at the hips, then squeeze your glutes to come up. Stop when your body is in a straight line.",
-            machineGuide: {
-              svgKey: "backExtension",
-              caption: "Back Extension Bench",
-              spotText: "The angled bench with a hip pad and ankle rollers. If your gym has none, do glute bridges with your upper back on a flat bench.",
-              safetyCue: "Do not lean back past a straight line at the top."
-            }
-          },
-          {
             id: "fri-2",
             name: "Kneeling Leg Curl Machine (1 Leg at a Time)",
             targetText: "3 sets × 10–12 reps each leg",
@@ -1399,6 +1365,23 @@
               caption: "Seated Hip Abductor / Adductor Machine",
               spotText: "The seated outer/inner thigh machine—great for stabilizing your hip and protecting your knee joint.",
               safetyCue: "Sit tall against the backrest and pause for 1 second at peak squeeze without bouncing the plates."
+            }
+          },
+          {
+            id: "lb-bridge",
+            name: "Glute Bridge on the Floor",
+            targetText: "3 sets × 12–15 reps",
+            sets: 3,
+            defaultReps: "12-15",
+            step: 2.5,
+            rest: 90,
+            bodyweight: true,
+            cue: "Push through your heels, lift your hips, squeeze your glutes for 1 second, then lower slowly.",
+            machineGuide: {
+              svgKey: "gluteBridge",
+              caption: "Glute Bridge on a Mat",
+              spotText: "No machine needed. Lie on your back on a mat with your knees bent and your feet flat on the floor.",
+              safetyCue: "Stop when your body is straight from shoulders to knees. Do not arch your lower back."
             }
           }
         ]
