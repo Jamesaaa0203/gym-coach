@@ -982,8 +982,8 @@
           {
             id: "sun-1",
             name: "Flat Barbell Bench Press",
-            targetText: "3 sets × 8–12 reps",
-            sets: 3,
+            targetText: "4 sets × 8–12 reps",
+            sets: 4,
             defaultReps: "8-12",
             step: 1.25,
             rest: 150,
@@ -999,8 +999,8 @@
           {
             id: "mon-1",
             name: "Wide-Grip Cable Lat Pulldown",
-            targetText: "3 sets × 8–12 reps",
-            sets: 3,
+            targetText: "4 sets × 8–12 reps",
+            sets: 4,
             defaultReps: "8-12",
             step: 2.5,
             rest: 150,
@@ -1213,8 +1213,8 @@
           {
             id: "sun-2",
             name: "Incline Bench Press (30° DB/BB)",
-            targetText: "3 sets × 8–12 reps",
-            sets: 3,
+            targetText: "4 sets × 8–12 reps",
+            sets: 4,
             defaultReps: "8-12",
             step: 1.25,
             rest: 150,
@@ -1229,8 +1229,8 @@
           {
             id: "thu-1",
             name: "Plate-Loaded Lat Pulldown Machine",
-            targetText: "3 sets × 8–12 reps",
-            sets: 3,
+            targetText: "4 sets × 8–12 reps",
+            sets: 4,
             defaultReps: "8-12",
             step: 2.5,
             rest: 150,
@@ -1707,7 +1707,8 @@
       if (daysAway >= 21 && weight > 0) {
         return plan('break', lighter(ex, weight), same(low), `You last did this ${daysAway} days ago, so start a little lighter.`);
       }
-      if (working.filter((x) => wholeReps(x.reps) >= top).length >= ex.sets) {
+      // Three full sets are enough to go up, so records from before the 4th set still count.
+      if (working.filter((x) => wholeReps(x.reps) >= top).length >= Math.min(ex.sets, Math.max(3, last.length))) {
         if (ex.knee && getCoachMeta().knee !== 'fine') {
           return plan('hold', weight, same(top), 'Ready for more weight, once you confirm your knee is fine.');
         }
