@@ -380,20 +380,6 @@
     <div id="coachBody" class="max-w-md mx-auto min-h-full px-5 pt-5 pb-8 flex flex-col"></div>
   </div>
 
-  <!-- Rest Timer (starts when a set is ticked) -->
-  <div id="restTimer" class="hidden fixed bottom-[76px] inset-x-0 z-30 px-4" role="timer" aria-label="Rest timer">
-    <div class="max-w-2xl mx-auto rounded-2xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 shadow-xl px-4 py-2.5 flex items-center justify-between gap-3">
-      <div>
-        <div class="text-[11px] font-bold text-slate-300">Rest</div>
-        <div id="restTimerText" class="text-xl font-extrabold tabular-nums leading-tight">0:00</div>
-      </div>
-      <div class="flex gap-2">
-        <button id="restAddBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-slate-700 active:scale-95 transition">+30 s</button>
-        <button id="restSkipBtn" type="button" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 active:scale-95 transition">Skip</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Fixed Bottom Navigation Bar (App Feel) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-lg">
     <div class="max-w-2xl mx-auto px-4 py-2.5 grid grid-cols-2 gap-2.5">
@@ -2081,67 +2067,7 @@
       const feedback = isChecked ? reviewSet(ex, setIdx) : '';
       saveState();
       renderDayContent();
-      if (isChecked) {
-        startRestTimer(ex.rest);
-        showToast(feedback);
-      }
-    }
-
-    /**
-     * REST TIMER
-     */
-    let restEndsAt = 0;
-    let restInterval = null;
-    let audioCtx = null;
-
-    function formatClock(sec) {
-      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    }
-
-    function startRestTimer(seconds) {
-      try {
-        // Sound is only allowed after a tap, so it is prepared here.
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        audioCtx.resume();
-      } catch (e) {
-        audioCtx = null;
-      }
-      restEndsAt = Date.now() + seconds * 1000;
-      if (!coach.open) document.getElementById('restTimer').classList.remove('hidden');
-      document.body.classList.replace('pb-28', 'pb-48');
-      clearInterval(restInterval);
-      restInterval = setInterval(tickRestTimer, 250);
-      tickRestTimer();
-    }
-
-    function tickRestTimer() {
-      const left = Math.ceil((restEndsAt - Date.now()) / 1000);
-      if (left > 0) {
-        document.getElementById('restTimerText').textContent = formatClock(left);
-        const big = document.getElementById('coachClock');
-        if (big) big.textContent = formatClock(left);
-        return;
-      }
-      stopRestTimer();
-      if (coach.open) coachGo();
-      showToast('Rest finished. Start your next set.');
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-      if (audioCtx) {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        gain.gain.value = 0.2;
-        osc.frequency.value = 880;
-        osc.connect(gain).connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.4);
-      }
-    }
-
-    function stopRestTimer() {
-      clearInterval(restInterval);
-      restEndsAt = 0;
-      document.getElementById('restTimer').classList.add('hidden');
-      document.body.classList.replace('pb-48', 'pb-28');
+      if (isChecked) showToast(feedback);
     }
 
     function barTotalText(ex) {
@@ -2393,7 +2319,6 @@
       if (!warmup) meta.warmed.push(id);
       meta.warmNow = warmup ? id : '';
       coach.feedback = '';
-      stopRestTimer();
       saveState();
       openCoach();
     }
@@ -2408,9 +2333,7 @@
 
     function openCoach() {
       coach.open = true;
-      coach.resting = restEndsAt > Date.now() && Boolean(coach.feedback);
-      if (!coach.resting) stopRestTimer();
-      document.getElementById('restTimer').classList.add('hidden');
+      coach.resting = false;
       document.getElementById('coachView').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
       keepScreenOn();
@@ -2424,7 +2347,6 @@
       document.body.classList.remove('overflow-hidden');
       if (wakeLock) wakeLock.release().catch(() => {});
       wakeLock = null;
-      if (restEndsAt > Date.now()) document.getElementById('restTimer').classList.remove('hidden');
       renderDayContent();
     }
 
@@ -2522,15 +2444,12 @@
       if (coach.resting) {
         coachFrame(
           `<p class="text-lg font-bold text-center text-emerald-700 dark:text-emerald-300">${coach.feedback}</p>
-           <div class="mt-6 text-sm font-bold text-center text-slate-600 dark:text-slate-400">Rest</div>
-           <div id="coachClock" class="text-7xl font-extrabold text-center tabular-nums text-slate-900 dark:text-white">0:00</div>
+           <p class="${text}">Rest until you feel ready, about ${ex.rest >= 120 ? '2–3 minutes' : '1–2 minutes'}.</p>
            <div class="mt-6 text-sm font-bold text-center text-slate-600 dark:text-slate-400">Next</div>
            <div class="${big} mt-1">${ex.name}</div>
            <p class="${text}">Set ${setIdx} of ${count}: ${weightText(ex, d.weight)}, ${target} reps</p>`,
-          `<button type="button" class="${BTN_MAIN}" onclick="stopRestTimer(); coachGo()">I'm ready</button>
-           <div class="flex"><button type="button" class="${BTN_SIDE}" onclick="restEndsAt += 30000; tickRestTimer()">Rest 30 seconds more</button></div>`
+          `<button type="button" class="${BTN_MAIN}" onclick="coachGo()">I'm ready</button>`
         );
-        tickRestTimer();
         return;
       }
 
@@ -2620,13 +2539,11 @@
       coach.feedback = reviewSet(ex, coach.setIdx);
       saveState();
       coach.resting = Boolean(getCoachStep());
-      if (coach.resting) startRestTimer(ex.rest);
       renderCoach();
     }
 
     function coachGo() {
       coach.resting = false;
-      restEndsAt = 0;
       renderCoach();
     }
 
@@ -2828,7 +2745,6 @@
         });
       });
       delete appState.coachMeta;
-      stopRestTimer();
       saveState();
       disarmResetButton();
       renderDayContent();
@@ -3000,7 +2916,6 @@
       );
       delete appState.coachMeta;
       selectedDayIndex = getNextWorkoutIndex();
-      stopRestTimer();
       closeCoach();
       saveState();
       renderDayTabs();
@@ -3143,11 +3058,6 @@
         if (!document.hidden) keepScreenOn();
       });
       document.getElementById('saveBodyBtn').addEventListener('click', saveBodyEntry);
-      document.getElementById('restSkipBtn').addEventListener('click', stopRestTimer);
-      document.getElementById('restAddBtn').addEventListener('click', () => {
-        restEndsAt += 30000;
-        tickRestTimer();
-      });
 
       // Bottom navigation tabs
       document.getElementById('navWorkoutBtn').addEventListener('click', () => switchMainTab('workout'));
